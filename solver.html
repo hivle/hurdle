@@ -11,6 +11,7 @@
 </head>
 <body>
 <main class="app solver">
+  <div class="inputs">
   <header class="top">
     <div>
       <h1>Solver<span class="dot">.</span></h1>
@@ -37,6 +38,9 @@
 
   <p class="message" id="status" role="status" aria-live="polite"></p>
 
+  </div>
+
+  <div class="results">
   <section class="panel" aria-labelledby="best-h">
     <h2 id="best-h">Best next guesses</h2>
     <ol class="suggest" id="suggest"></ol>
@@ -46,6 +50,8 @@
     <h2 id="left-h">Words that still fit</h2>
     <p class="fits" id="fits"></p>
   </section>
+
+  </div>
 
   <button class="again" id="reset" type="button">Start over</button>
 </main>

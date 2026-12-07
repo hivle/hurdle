@@ -248,3 +248,60 @@ h1 .dot { color: var(--accent); }
 .foot { margin: 0; text-align: center; }
 .foot .nav { margin: 0; }
 .app > * { flex-shrink: 0; }
+
+.inputs, .results { display: flex; flex-direction: column; gap: 14px; }
+
+/* ---------- wide screens: text on the left, board and keyboard on the right ---------- */
+@media (min-width: 900px) {
+  body { font-size: 16px; }
+
+  .app {
+    max-width: 1000px;
+    padding: 40px 32px 24px;
+    display: grid;
+    grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
+    grid-template-rows: repeat(4, auto) 1fr auto;
+    column-gap: 72px;
+    row-gap: 18px;
+    align-content: start;
+  }
+
+  .top { grid-column: 1; grid-row: 1; flex-direction: column; gap: 20px; padding-bottom: 20px; }
+  h1 { font-size: 64px; }
+  .tag { font-size: 15px; }
+  .stats div { text-align: left; }
+  .stats { gap: 24px; }
+
+  .message { grid-column: 1; grid-row: 2; text-align: left; font-size: 18px; min-height: 3.2em; }
+  .legend { grid-column: 1; grid-row: 3; justify-content: flex-start; flex-direction: column; font-size: 13px; }
+  .again { grid-column: 1; grid-row: 4; justify-self: start; }
+  .foot { grid-column: 1; grid-row: 5; text-align: left; }
+
+  .board {
+    grid-column: 2;
+    grid-row: 1 / span 5;
+    gap: 9px;
+    width: clamp(225px, (100dvh - 290px) * 0.64, 420px);
+    align-self: start;
+  }
+  .row { gap: 9px; }
+  .tile { font-size: clamp(20px, 3.4dvh, 34px); }
+
+  .keys { grid-column: 2; grid-row: 6; width: 100%; max-width: 540px; margin: 0 auto; }
+  .key { max-width: 48px; }
+  .key.wide { max-width: 76px; }
+
+  /* Solver: guesses on the left, suggestions on the right. */
+  .app.solver { grid-template-rows: auto 1fr; }
+  .solver .inputs { grid-column: 1; grid-row: 1; gap: 18px; }
+  .solver .results { grid-column: 2; grid-row: 1 / span 2; gap: 24px; }
+  .solver .again { grid-column: 1; grid-row: 2; align-self: start; }
+  .solver .top { flex-direction: column; }
+  .solver .message { min-height: 0; }
+  .solver .legend { flex-direction: row; }
+  .solver .board { width: min(100%, 300px); margin: 0; gap: 7px; }
+  .solver .row { gap: 7px; }
+  .solver .tile { font-size: 24px; }
+  .solver .panel:first-child h2 { border-top: 0; padding-top: 0; }
+  .solver .suggest { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 24px; }
+}
