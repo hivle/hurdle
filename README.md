@@ -1,0 +1,44 @@
+# Guessle
+
+A five-letter word-guessing game for the browser. Guess the word in six tries.
+
+After each guess, every letter is marked:
+
+- **teal** — right letter, right spot
+- **orange** — right letter, wrong spot
+- **grey** — letter is not in the word
+
+## Play
+
+Open `index.html` in a browser. There is nothing to install or build.
+
+You can type on a physical keyboard or use the on-screen one. The header keeps a count of games played and won, stored in your browser.
+
+## Deploy
+
+`.github/workflows/pages.yml` publishes the game to GitHub Pages on every push. To turn it on, go to **Settings → Pages** in the repository and set **Source** to **GitHub Actions**.
+
+## Files
+
+| File | Purpose |
+| --- | --- |
+| `index.html` | Page markup |
+| `style.css` | Layout, colours and animations |
+| `game.js` | Game logic and interface |
+| `words.js` | Word lists: common words (possible answers) and rarer words (accepted guesses) |
+| `NOTICE` | Licence for the word list |
+
+<details>
+<summary>How it works (spoiler)</summary>
+
+There is no secret word, and you cannot win.
+
+The game keeps every word that still fits the clues it has given. For each guess it groups those words by the clue they would produce, discards the "all correct" group, and picks the most encouraging clue that still leaves it enough words to dodge your remaining guesses. It allows one more "right spot" letter per turn, so the last rows tend to land one letter short.
+
+The word revealed at the end fits every clue on the board. If you manage to corner it down to a single word, it picks a different one and recolours your earlier rows to match.
+
+</details>
+
+## Credits
+
+The word list is derived from [SCOWL](http://wordlist.aspell.net/) by Kevin Atkinson. See `NOTICE`.
