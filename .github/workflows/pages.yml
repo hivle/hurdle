@@ -27,6 +27,13 @@ jobs:
         run: |
           mkdir _site
           cp index.html solver.html style.css game.js solver.js words.js NOTICE _site/
+      # Browsers keep old copies of .css and .js files for a while. Giving each
+      # build its own address for them (style.css?v=abc1234) makes updates show at once.
+      - name: Stamp file links with this build's version
+        run: |
+          v="${GITHUB_SHA::7}"
+          sed -i -E "s/(href|src)=\"(style\.css|game\.js|solver\.js|words\.js)\"/\1=\"\2?v=$v\"/" _site/*.html
+          grep -n "v=$v" _site/index.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
