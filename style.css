@@ -54,7 +54,6 @@ h1 {
   letter-spacing: -0.03em;
   margin: 0;
 }
-h1 .dot { color: var(--accent); }
 
 .tag { margin: 6px 0 0; color: var(--muted); font-size: 13px; max-width: 28ch; }
 

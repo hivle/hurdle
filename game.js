@@ -1,7 +1,7 @@
 "use strict";
 
 /*
- * Almost. — a word game that cannot be won.
+ * Guessle — a word game that cannot be won.
  *
  * There is no secret word. The game keeps every word that still fits the
  * clues it has given so far. For each guess it groups those words by the clue
@@ -142,13 +142,13 @@ const say = (html) => { msgEl.innerHTML = html; };
 
 function loadStats() {
   let played = 0;
-  try { played = parseInt(localStorage.getItem("almost-played"), 10) || 0; } catch (e) { /* storage unavailable */ }
+  try { played = parseInt(localStorage.getItem("guessle-played"), 10) || 0; } catch (e) { /* storage unavailable */ }
   document.getElementById("stat-played").textContent = played;
   return played;
 }
 function bumpStats() {
   const played = loadStats() + 1;
-  try { localStorage.setItem("almost-played", played); } catch (e) { /* storage unavailable */ }
+  try { localStorage.setItem("guessle-played", played); } catch (e) { /* storage unavailable */ }
   document.getElementById("stat-played").textContent = played;
 }
 
