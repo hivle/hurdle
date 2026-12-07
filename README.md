@@ -18,7 +18,7 @@ You can type on a physical keyboard or use the on-screen one. The header keeps a
 
 `solver.html` helps with any five-letter word puzzle. Add each guess you made, tap its letters to match the colours you got, and it lists the words that still fit and the best next guesses. Guesses are ranked by how much they are expected to narrow the remaining words.
 
-The link to it is hidden. Press **A** five times in a row in the game to reveal it.
+The link to it is hidden. It appears when you corner the game (see the spoiler below), or when you press **A** five times in a row.
 
 ## Deploy
 
@@ -42,7 +42,7 @@ There is no secret word, and you cannot win.
 
 The game keeps every word that still fits the clues it has given. For each guess it groups those words by the clue they would produce, discards the "all correct" group, and picks the most encouraging clue that still leaves it enough words to dodge your remaining guesses. It allows more "right spot" letters as the game goes on, so the last rows tend to land one letter short.
 
-The word revealed at the end fits every clue on the board (a made-up one fits as many as it can). If you manage to corner it down to a single word, it makes up an answer that isn't in the dictionary, one letter away from your guess. On every guess after that it makes up a new one, so each guess is again nearly right. A smug face appears when this starts.
+The word revealed at the end fits every clue on the board (a made-up one fits as many as it can). If you manage to corner it down to a single word, it makes up an answer that isn't in the dictionary, one letter away from your guess. On every guess after that it makes up a new one, so each guess is again nearly right. A winking face appears when this starts and offers you the solver.
 
 </details>
 
