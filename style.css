@@ -155,15 +155,19 @@ h1 {
 .key.near { background: var(--near); color: var(--on-color); }
 .key.miss { background: var(--miss); color: var(--on-color); opacity: 0.55; }
 
+/* On phones the restart button is a small pill under the header, well away from the keyboard. */
+.top { order: -2; }
 .again {
-  border: 0;
+  order: -1;
+  align-self: flex-end;
+  margin-top: -4px;
+  border: 2px solid var(--line);
   border-radius: 999px;
-  background: var(--ink);
-  color: var(--paper);
-  font-family: var(--display);
-  font-weight: 800;
-  font-size: 17px;
-  padding: 14px 20px;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 12px;
+  padding: 5px 12px;
   cursor: pointer;
 }
 
@@ -316,7 +320,19 @@ h1 .dot { color: var(--accent); }
   .face { width: 104px; }
   .bubble { font-size: 14px; }
   .legend { grid-column: 1; grid-row: 4; justify-content: flex-start; flex-direction: column; font-size: 13px; }
-  .again { grid-column: 1; grid-row: 5; justify-self: start; }
+  .again {
+    grid-column: 1;
+    grid-row: 5;
+    justify-self: start;
+    margin: 0;
+    border: 0;
+    background: var(--ink);
+    color: var(--paper);
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: 17px;
+    padding: 14px 20px;
+  }
   .foot { grid-column: 1; grid-row: 6; text-align: left; }
 
   .board {
