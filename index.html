@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Almost</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="app">
+  <header class="top">
+    <div>
+      <h1>Almost<span class="dot">.</span></h1>
+      <p class="tag">Guess the five-letter word in six tries. You are so close.</p>
+    </div>
+    <dl class="stats" aria-label="Your record">
+      <div><dt>Played</dt><dd id="stat-played">0</dd></div>
+      <div><dt>Won</dt><dd id="stat-won">0</dd></div>
+    </dl>
+  </header>
+
+  <section class="board" id="board" aria-label="Guesses"></section>
+
+  <p class="message" id="message" role="status" aria-live="polite">Type a word and press Enter.</p>
+
+  <ul class="legend" aria-label="What the colours mean">
+    <li><span class="chip hit"></span>right spot</li>
+    <li><span class="chip near"></span>wrong spot</li>
+    <li><span class="chip miss"></span>not in word</li>
+  </ul>
+
+  <section class="keys" id="keys" aria-label="Keyboard"></section>
+
+  <button class="again" id="again" type="button" hidden>Try again. This time for sure.</button>
+</main>
+
+<script src="words.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
