@@ -208,6 +208,8 @@ h1 .dot { color: var(--accent); }
 .face-head { fill: var(--on-color); stroke: var(--ink); stroke-width: 3; }
 .face-eye { fill: var(--ink); }
 .face-line { fill: none; stroke: var(--ink); stroke-width: 4; stroke-linecap: round; }
+.face-line.thin { stroke-width: 2.5; }
+.face-grin { fill: var(--on-color); stroke: var(--ink); stroke-width: 4; stroke-linejoin: round; }
 @keyframes pop-in { from { transform: scale(0) rotate(-20deg); } to { transform: scale(1) rotate(0); } }
 @media (prefers-reduced-motion: reduce) { .face, .bubble { animation: none; } }
 
