@@ -132,7 +132,7 @@ if (typeof document !== "undefined") {
     word = word.trim().toLowerCase();
     if (!/^[a-z]{5}$/.test(word)) return "Enter a five-letter word.";
     if (!INDEX.has(word)) return "“" + word.toUpperCase() + "” isn't in my word list.";
-    if (rows.length >= MAX_ROWS) return "That's the most guesses I can track. Start over to try another puzzle.";
+    if (rows.length >= MAX_ROWS) return "That's the most guesses I can track. Remove one with \u00d7 to add another.";
     rows.push({ word, marks: [0, 0, 0, 0, 0] });
     return "";
   }
@@ -201,7 +201,6 @@ if (typeof document !== "undefined") {
     update(err);
     input.focus();
   });
-  document.getElementById("reset").addEventListener("click", () => { rows = []; input.value = ""; update(); });
 
   update();
 }
