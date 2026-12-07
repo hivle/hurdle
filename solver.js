@@ -104,16 +104,16 @@ function rank(cands, limit) {
 
 // Best opening guesses, worked out ahead of time against the full word list.
 const OPENERS = [
-  { word: "tares", bits: 6.243, left: 283.4, fits: true },
-  { word: "lares", bits: 6.19, left: 270.4, fits: true },
-  { word: "rales", bits: 6.162, left: 272.8, fits: true },
-  { word: "rates", bits: 6.142, left: 292, fits: true },
-  { word: "tales", bits: 6.128, left: 301.5, fits: true },
-  { word: "arles", bits: 6.107, left: 287.6, fits: true },
-  { word: "salet", bits: 6.102, left: 307.6, fits: true },
-  { word: "tears", bits: 6.089, left: 325.5, fits: true },
-  { word: "teras", bits: 6.089, left: 320.2, fits: true },
-  { word: "nares", bits: 6.071, left: 292.2, fits: true },
+  { word: "tares", bits: 6.249, left: 142.3, fits: true },
+  { word: "lares", bits: 6.191, left: 134.3, fits: true },
+  { word: "rales", bits: 6.168, left: 135.6, fits: true },
+  { word: "rates", bits: 6.148, left: 146.3, fits: true },
+  { word: "tales", bits: 6.147, left: 148.4, fits: true },
+  { word: "tears", bits: 6.092, left: 163.7, fits: true },
+  { word: "reals", bits: 6.064, left: 152.4, fits: true },
+  { word: "nares", bits: 6.052, left: 149.1, fits: true },
+  { word: "tires", bits: 6.048, left: 172.7, fits: true },
+  { word: "tries", bits: 6.042, left: 173.7, fits: true },
 ];
 
 /* ---------- interface ---------- */
