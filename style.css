@@ -64,12 +64,13 @@ h1 {
 
 .board {
   display: grid;
-  gap: 6px;
-  width: min(100%, 225px);
+  gap: 7px;
+  /* As wide as the screen height allows for eight rows, between 225px and 310px. */
+  width: min(100%, clamp(225px, (100dvh - 400px) * 0.64, 310px));
   margin: 0 auto;
 }
 
-.row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; }
 
 .tile {
   aspect-ratio: 1;
@@ -79,7 +80,7 @@ h1 {
   place-items: center;
   font-family: var(--display);
   font-weight: 800;
-  font-size: 20px;
+  font-size: clamp(20px, 3dvh, 26px);
   text-transform: uppercase;
   background: transparent;
   color: var(--ink);

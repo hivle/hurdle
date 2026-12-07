@@ -292,7 +292,11 @@ function submit() {
     paintKeys();
     if (rows.length === TRIES) return finish();
     if (res.cheated) say("Hm. On reflection, I was thinking of a different word.");
-    else say(pickOne(TAUNTS[count(res.pattern, "g")] || TAUNTS[4]));
+    else {
+      const greens = count(res.pattern, "g");
+      const level = greens === 0 && res.pattern.includes("y") ? 1 : greens;
+      say(pickOne(TAUNTS[level] || TAUNTS[4]));
+    }
   }, wait + LEN * REVEAL_MS + 250);
 }
 
