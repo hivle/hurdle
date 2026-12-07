@@ -42,7 +42,7 @@ There is no secret word, and you cannot win.
 
 The game keeps every word that still fits the clues it has given. For each guess it groups those words by the clue they would produce, discards the "all correct" group, and picks the most encouraging clue that still leaves it enough words to dodge your remaining guesses. It allows more "right spot" letters as the game goes on, so the last rows tend to land one letter short.
 
-The word revealed at the end fits every clue on the board (a made-up one fits as many as it can). If you manage to corner it down to a single word, it makes up an answer that isn't in the dictionary, one letter away from your guess. On every guess after that it makes up a new one, so each guess is again nearly right. A grinning face in a top hat and monocle appears when this starts and offers you the solver.
+The word revealed at the end fits every clue on the board (a made-up one fits as many as it can). If you manage to corner it down to a single word, it makes up an answer that isn't in the dictionary, one letter away from your guess. On every guess after that it makes up a new one, so each guess is again nearly right. A grinning goblin appears when this starts and offers you the solver.
 
 </details>
 
