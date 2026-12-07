@@ -48,4 +48,4 @@ The word revealed at the end fits every clue on the board (a made-up one fits as
 
 ## Credits
 
-The word list is derived from [SCOWL](http://wordlist.aspell.net/) by Kevin Atkinson. The game and the solver use exactly the same list. See `NOTICE`.
+The game and the solver use exactly the same list of valid five-letter guesses. Which of those count as common words (the game's possible answers) is decided using [SCOWL](http://wordlist.aspell.net/) by Kevin Atkinson. See `NOTICE`.
