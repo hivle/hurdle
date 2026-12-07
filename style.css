@@ -255,6 +255,7 @@ h1 .dot { color: var(--accent); }
 .info { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .fits { margin: 0; font-size: 13px; line-height: 1.7; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); overflow-wrap: anywhere; }
 .foot { margin: 0; text-align: center; }
+.foot[hidden] { display: none; }
 .foot .nav { margin: 0; }
 .app > * { flex-shrink: 0; }
 

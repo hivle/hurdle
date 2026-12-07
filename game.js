@@ -9,8 +9,8 @@
  * encouraging-looking group that still leaves enough words to dodge the
  * remaining guesses. The word shown at the end fits every clue on the board.
  *
- * If the player corners it down to a single word anyway, it invents a word that is not in
- * the dictionary, one letter away from their guess, and plays that as the answer.
+ * If the player corners it down to a single word anyway, it invents an answer that is not
+ * in the dictionary, one letter away from their guess, and re-invents it on every guess after.
  */
 
 const LEN = 5;
@@ -54,11 +54,8 @@ const pickOne = (a) => a[Math.floor(Math.random() * a.length)];
  * invent an answer; `exhausted` is true on the turn that happens.
  */
 function respond(guess, pool, rows, fake) {
-  if (fake) {
-    // The answer is already a made-up word; no real guess can match it.
-    const pattern = clue(guess, fake);
-    return { pattern, pool: [], fake, exhausted: false, rows: [...rows, { guess, pattern }] };
-  }
+  // Once the answer is a made-up word, keep re-inventing it around each new guess.
+  if (fake) return inventWord(guess, rows, fake);
   const turn = rows.length + 1;
   const left = TRIES - turn;
 
@@ -72,7 +69,7 @@ function respond(guess, pool, rows, fake) {
     b.weight += e.common ? 1 : RARE_WEIGHT;
   }
 
-  if (buckets.size === 0) return inventWord(guess, rows);
+  if (buckets.size === 0) return inventWord(guess, rows, null);
 
   const all = [...buckets.values()];
   let options = all.filter((b) => b.weight >= KEEP[left]);
@@ -129,34 +126,49 @@ function soundsReal(word) {
   return true;
 }
 
-const VOWELS = "aeiou";
-const CONSONANTS = "bcdfghklmnprstvw";
+const ALPHABET = "abcdefghijklmnopqrstuvwxyz";
 
-/**
- * The player found the only word left. Make up a word that isn't in the dictionary, one
- * letter away from the guess, swapping a vowel for a vowel or a consonant for a consonant
- * and keeping to letter runs found in real words, so it reads like one. Among those,
- * prefers the one that fits the most clues already on the board.
- */
-function inventWord(guess, rows) {
-  let best = [];
-  let bestFit = -1;
-  const rate = (word) =>
-    (soundsReal(word) ? 100 : 0) + rows.filter((r) => clue(r.guess, word) === r.pattern).length;
+/** Every string made by changing exactly one letter of `word`. */
+function oneOff(word) {
+  const out = [];
   for (let i = 0; i < LEN; i++) {
-    const swaps = VOWELS.includes(guess[i]) ? VOWELS : CONSONANTS;
-    for (const ch of swaps) {
-      if (ch === guess[i]) continue;
-      const word = guess.slice(0, i) + ch + guess.slice(i + 1);
-      if (VALID.has(word) || /(.)\1\1/.test(word)) continue;
-      const fit = rate(word);
-      if (fit > bestFit) { bestFit = fit; best = []; }
-      if (fit === bestFit) best.push(word);
+    for (const ch of ALPHABET) {
+      if (ch !== word[i]) out.push(word.slice(0, i) + ch + word.slice(i + 1));
     }
   }
-  const fake = pickOne(best);
+  return out;
+}
+
+/**
+ * The player has run the dictionary dry. Make up an answer that isn't a word, as close to
+ * their guess as possible, and keep doing so on every later guess: the made-up answer
+ * moves again so the newest guess is also nearly right.
+ *
+ * Tries everything one or two letters away from the guess (plus the previous made-up
+ * answer and its neighbours) and picks, in order of importance: fits the most clues
+ * already on the board, reads like English, shares the most letters with the guess.
+ */
+function inventWord(guess, rows, prevFake) {
+  const tried = new Set(oneOff(guess));
+  for (const w of [...tried]) for (const v of oneOff(w)) tried.add(v);
+  if (prevFake) {
+    tried.add(prevFake);
+    for (const w of oneOff(prevFake)) tried.add(w);
+  }
+
+  let best = [];
+  let bestScore = -1;
+  for (const word of tried) {
+    if (VALID.has(word) || /(.)\1\1/.test(word)) continue;
+    const p = clue(guess, word);
+    const fit = rows.filter((r) => clue(r.guess, word) === r.pattern).length;
+    const score = 1000 * fit + (soundsReal(word) ? 100 : 0) + 10 * count(p, "g") + count(p, "y");
+    if (score > bestScore) { bestScore = score; best = []; }
+    if (score === bestScore) best.push(word);
+  }
+  const fake = best.includes(prevFake) ? prevFake : pickOne(best);
   const pattern = clue(guess, fake);
-  return { pattern, pool: [], fake, exhausted: true, rows: [...rows, { guess, pattern }] };
+  return { pattern, pool: [], fake, exhausted: !prevFake, rows: [...rows, { guess, pattern }] };
 }
 
 /* ---------- interface ---------- */
@@ -322,7 +334,11 @@ function finish() {
   againEl.textContent = "Play again";
 }
 
+// Pressing A five times in a row reveals the link to the solver.
+let aStreak = 0;
 function press(key) {
+  aStreak = /^a$/i.test(key) ? aStreak + 1 : 0;
+  if (aStreak >= 5) document.getElementById("secret").hidden = false;
   if (busy || over) return;
   if (key === "Enter") return submit();
   if (key === "Backspace") { current = current.slice(0, -1); return drawCurrent(); }
