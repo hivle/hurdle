@@ -173,4 +173,4 @@ h1 {
   .tile.pop, .tile.reveal, .row.shake { animation: none; }
 }
 
-h1 .mode { color: var(--accent); }
+h1 .dot { color: var(--accent); }

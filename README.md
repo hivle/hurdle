@@ -1,4 +1,4 @@
-# Guessle Hard
+# Almost
 
 A five-letter word-guessing game for the browser. Guess the word in six tries.
 
