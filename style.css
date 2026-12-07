@@ -177,7 +177,7 @@ h1 .dot { color: var(--accent); }
 
 .troll { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: -8px; }
 .troll[hidden] { display: none; }
-.face { width: 60px; flex: none; display: block; animation: pop-in 0.35s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.face { width: 78px; flex: none; display: block; animation: pop-in 0.35s cubic-bezier(0.3, 1.6, 0.5, 1); }
 /* The face pops in first, then holds out the solver link in a speech bubble. */
 .bubble {
   position: relative;
@@ -209,6 +209,7 @@ h1 .dot { color: var(--accent); }
 .face-eye { fill: var(--ink); }
 .face-line { fill: none; stroke: var(--ink); stroke-width: 4; stroke-linecap: round; }
 .face-line.thin { stroke-width: 2.5; }
+.hat-band { fill: var(--accent); }
 .face-grin { fill: var(--on-color); stroke: var(--ink); stroke-width: 4; stroke-linejoin: round; }
 @keyframes pop-in { from { transform: scale(0) rotate(-20deg); } to { transform: scale(1) rotate(0); } }
 @media (prefers-reduced-motion: reduce) { .face, .bubble { animation: none; } }
@@ -313,7 +314,7 @@ h1 .dot { color: var(--accent); }
 
   .message { grid-column: 1; grid-row: 2; text-align: left; font-size: 18px; min-height: 3.2em; }
   .troll { grid-column: 1; grid-row: 3; margin: 0; justify-content: flex-start; }
-  .face { width: 100px; }
+  .face { width: 136px; }
   .bubble { font-size: 14px; }
   .legend { grid-column: 1; grid-row: 4; justify-content: flex-start; flex-direction: column; font-size: 13px; }
   .again { grid-column: 1; grid-row: 5; justify-self: start; }
