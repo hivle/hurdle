@@ -65,8 +65,8 @@ h1 {
 .board {
   display: grid;
   gap: 7px;
-  /* As wide as the screen height allows for eight rows, between 225px and 310px. */
-  width: min(100%, clamp(225px, (100dvh - 400px) * 0.64, 310px));
+  /* As wide as the screen height allows for seven rows, between 225px and 320px. */
+  width: min(100%, clamp(225px, (100dvh - 400px) * 0.72, 320px));
   margin: 0 auto;
 }
 
@@ -281,7 +281,7 @@ h1 .dot { color: var(--accent); }
     grid-column: 2;
     grid-row: 1 / span 5;
     gap: 9px;
-    width: clamp(225px, (100dvh - 290px) * 0.64, 420px);
+    width: clamp(225px, (100dvh - 290px) * 0.72, 420px);
     align-self: start;
   }
   .row { gap: 9px; }
