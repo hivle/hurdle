@@ -46,4 +46,4 @@ The word revealed at the end fits every clue on the board (a made-up one fits as
 
 ## Credits
 
-The word list is derived from [SCOWL](http://wordlist.aspell.net/) by Kevin Atkinson. See `NOTICE`.
+The word list combines [SCOWL](http://wordlist.aspell.net/) by Kevin Atkinson with the [word-list](https://github.com/sindresorhus/word-list) package. The game and the solver share it. See `NOTICE`.
