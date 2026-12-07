@@ -156,10 +156,13 @@ function inventWord(guess, rows, prevFake) {
     for (const w of oneOff(prevFake)) tried.add(w);
   }
 
+  // Never land on something the player has typed, now that made-up guesses are allowed.
+  const used = new Set(rows.map((r) => r.guess).concat(guess));
+
   let best = [];
   let bestScore = -1;
   for (const word of tried) {
-    if (VALID.has(word) || /(.)\1\1/.test(word)) continue;
+    if (VALID.has(word) || used.has(word) || /(.)\1\1/.test(word)) continue;
     const p = clue(guess, word);
     const fit = rows.filter((r) => clue(r.guess, word) === r.pattern).length;
     const score = 1000 * fit + (soundsReal(word) ? 100 : 0) + 10 * count(p, "g") + count(p, "y");
@@ -295,11 +298,12 @@ function shake() {
 
 function submit() {
   if (current.length < LEN) { say("Five letters, please."); shake(); return; }
-  if (!VALID.has(current)) { say("That's not a word I know."); shake(); return; }
   if (rows.some((r) => r.guess === current)) { say("You already tried that one."); shake(); return; }
+  if (!VALID.has(current) && !canBluff(current)) { say("That's not a word I know."); shake(); return; }
 
   const guess = current;
-  const res = respond(guess, pool, rows, fake);
+  // A made-up guess skips the dictionary and goes straight to a made-up answer.
+  const res = VALID.has(guess) ? respond(guess, pool, rows, fake) : inventWord(guess, rows, fake);
   pool = res.pool;
   rows = res.rows;
   fake = res.fake;
@@ -314,11 +318,25 @@ function submit() {
     paintKeys();
     if (res.exhausted) faceEl.removeAttribute("hidden");
     if (rows.length === TRIES) return finish();
-    if (res.exhausted) return say("Ooh. One letter off. Problem?");
+    if (res.exhausted) {
+      return say(count(res.pattern, "g") === 4 ? "Ooh. One letter off. Problem?" : "Ooh. Not quite. Problem?");
+    }
     const greens = count(res.pattern, "g");
     const level = greens === 0 && res.pattern.includes("y") ? 1 : greens;
     say(pickOne(TAUNTS[level] || TAUNTS[4]));
   }, LEN * REVEAL_MS + 250);
+}
+
+/**
+ * Whether to accept a guess that isn't in the dictionary. Allowed once the answer is already
+ * made up, or when the player has all but run out of ordinary words (three or fewer common
+ * ones still fit) and their guess fits every clue on the board, so they are never stuck.
+ */
+function canBluff(guess) {
+  if (fake) return true;
+  if (rows.length === 0) return false;
+  if (pool.filter((e) => e.common).length > 3) return false;
+  return rows.every((r) => clue(r.guess, guess) === r.pattern);
 }
 
 function finish() {
