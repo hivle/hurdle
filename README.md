@@ -1,6 +1,6 @@
 # Hurdle
 
-A five-letter word-guessing game for the browser. Guess the word in six tries.
+A five-letter word-guessing game for the browser. Guess the word in nine tries.
 
 After each guess, every letter is marked:
 
@@ -33,7 +33,7 @@ You can type on a physical keyboard or use the on-screen one. The header keeps a
 
 There is no secret word, and you cannot win.
 
-The game keeps every word that still fits the clues it has given. For each guess it groups those words by the clue they would produce, discards the "all correct" group, and picks the most encouraging clue that still leaves it enough words to dodge your remaining guesses. It allows one more "right spot" letter per turn, so the last rows tend to land one letter short.
+The game keeps every word that still fits the clues it has given. For each guess it groups those words by the clue they would produce, discards the "all correct" group, and picks the most encouraging clue that still leaves it enough words to dodge your remaining guesses. It allows one more "right spot" letter every two turns, so the last rows tend to land one letter short.
 
 The word revealed at the end fits every clue on the board. If you manage to corner it down to a single word, it picks a different one and recolours your earlier rows to match.
 

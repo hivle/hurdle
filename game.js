@@ -14,11 +14,11 @@
  */
 
 const LEN = 5;
-const TRIES = 6;
+const TRIES = 9;
 const REVEAL_MS = 220;
 
 // Minimum weight of words to keep in play, indexed by guesses left after this one.
-const KEEP = [0, 2, 6, 15, 40, 100];
+const KEEP = [0, 2, 4, 8, 15, 25, 40, 60, 100];
 const RARE_WEIGHT = 0.2;
 
 const split = (s) => s.match(/.{5}/g);
@@ -46,6 +46,7 @@ function clue(guess, answer) {
 }
 
 const count = (s, ch) => s.split(ch).length - 1;
+const pickOne = (a) => a[Math.floor(Math.random() * a.length)];
 
 /**
  * Decide what to tell the player.
@@ -74,15 +75,26 @@ function respond(guess, pool, rows) {
     options = all.filter((b) => b.weight === max);
   }
 
-  // Hope grows over the game: allow one more "right spot" per turn, up to four.
-  const cap = Math.min(4, turn);
+  // Hope grows over the game: allow one more "right spot" every two turns, up to four.
+  const cap = Math.min(4, Math.ceil(turn / 2));
   const score = (b) => {
     const g = count(b.pattern, "g");
     const y = count(b.pattern, "y");
     return g > cap ? -1 : 3 * g + y;
   };
   options.sort((a, b) => score(b) - score(a) || b.weight - a.weight);
-  const pick = options[0];
+  // The last guess always gets the most agonising clue. Earlier ones are drawn at random
+  // from the best few, favouring the more colourful, so the same guess doesn't always
+  // get the same answer.
+  let pick = options[0];
+  if (left > 0) {
+    const top = options.filter((b) => score(b) > 0).slice(0, 8);
+    let roll = Math.random() * top.reduce((sum, b) => sum + score(b), 0);
+    for (const b of top) {
+      roll -= score(b);
+      if (roll < 0) { pick = b; break; }
+    }
+  }
 
   return {
     pattern: pick.pattern,
@@ -92,26 +104,42 @@ function respond(guess, pool, rows) {
   };
 }
 
-/** The player found the only word left. Pick a different one and rewrite history to fit it. */
+/**
+ * The player found the only word left. Pick a different one and rewrite history to fit it.
+ * Tries a sample of replacement words and prefers one that leaves enough other words in
+ * play to keep dodging, then the one that keeps the board most colourful.
+ */
 function changeMind(guess, rows) {
-  const used = new Set(rows.map((r) => r.guess).concat(guess));
-  let best = null;
-  let bestScore = -1;
-  for (const e of WORDS) {
-    if (used.has(e.w)) continue;
+  const guesses = [...rows.map((r) => r.guess), guess];
+  const used = new Set(guesses);
+  const left = TRIES - guesses.length;
+  const free = WORDS.filter((e) => !used.has(e.w));
+
+  // Candidates: the words closest to the latest guess, plus a random sample.
+  const near = (e) => {
     const p = clue(guess, e.w);
-    const s = 10 * count(p, "g") + 2 * count(p, "y") + (e.common ? 1 : 0);
-    if (s > bestScore) {
-      bestScore = s;
-      best = e;
+    return 10 * count(p, "g") + 2 * count(p, "y") + (e.common ? 1 : 0);
+  };
+  const candidates = [...free].sort((a, b) => near(b) - near(a)).slice(0, 20);
+  for (let i = 0; i < 60; i++) candidates.push(pickOne(free));
+
+  let best = null;
+  for (const e of candidates) {
+    const newRows = guesses.map((g) => ({ guess: g, pattern: clue(g, e.w) }));
+    const pool = free.filter((f) => newRows.every((r) => clue(r.guess, f.w) === r.pattern));
+    const weight = pool.reduce((sum, f) => sum + (f.common ? 1 : RARE_WEIGHT), 0);
+    const colour = newRows.reduce((sum, r) => sum + 3 * count(r.pattern, "g") + count(r.pattern, "y"), 0);
+    const safe = Math.min(weight, KEEP[left]);
+    if (!best || safe > best.safe || (safe === best.safe && colour > best.colour)) {
+      best = { safe, colour, newRows, pool };
     }
   }
-  const newRows = [...rows.map((r) => r.guess), guess].map((g) => ({
-    guess: g,
-    pattern: clue(g, best.w),
-  }));
-  const pool = WORDS.filter((e) => newRows.every((r) => clue(r.guess, e.w) === r.pattern));
-  return { pattern: newRows[newRows.length - 1].pattern, pool, cheated: true, rows: newRows };
+  return {
+    pattern: best.newRows[best.newRows.length - 1].pattern,
+    pool: best.pool,
+    cheated: true,
+    rows: best.newRows,
+  };
 }
 
 /* ---------- interface ---------- */
@@ -137,7 +165,6 @@ const againEl = document.getElementById("again");
 
 let pool, rows, current, busy, over;
 
-const pickOne = (a) => a[Math.floor(Math.random() * a.length)];
 const say = (html) => { msgEl.innerHTML = html; };
 
 function loadStats() {
