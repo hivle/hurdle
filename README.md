@@ -14,6 +14,10 @@ Open `index.html` in a browser. There is nothing to install or build.
 
 You can type on a physical keyboard or use the on-screen one. The header keeps a count of games played and won, stored in your browser.
 
+## Solver mode
+
+`solver.html` (linked from the game as **Solver mode**) helps with any five-letter word puzzle. Add each guess you made, tap its letters to match the colours you got, and it lists the words that still fit and the best next guesses. Guesses are ranked by how much they are expected to narrow the remaining words.
+
 ## Deploy
 
 `.github/workflows/pages.yml` publishes the game to GitHub Pages on every push. To turn it on, go to **Settings → Pages** in the repository and set **Source** to **GitHub Actions**.
@@ -25,6 +29,7 @@ You can type on a physical keyboard or use the on-screen one. The header keeps a
 | `index.html` | Page markup |
 | `style.css` | Layout, colours and animations |
 | `game.js` | Game logic and interface |
+| `solver.html`, `solver.js` | Solver mode |
 | `words.js` | Word lists: common words (possible answers) and rarer words (accepted guesses) |
 | `NOTICE` | Licence for the word list |
 
