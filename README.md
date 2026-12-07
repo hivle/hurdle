@@ -40,7 +40,7 @@ There is no secret word, and you cannot win.
 
 The game keeps every word that still fits the clues it has given. For each guess it groups those words by the clue they would produce, discards the "all correct" group, and picks the most encouraging clue that still leaves it enough words to dodge your remaining guesses. It allows more "right spot" letters as the game goes on, so the last rows tend to land one letter short.
 
-The word revealed at the end fits every clue on the board. If you manage to corner it down to a single word, it picks a different one and recolours your earlier rows to match.
+The word revealed at the end fits every clue on the board (a made-up one fits as many as it can). If you manage to corner it down to a single word, it makes up a word that isn't in the dictionary, one letter away from your guess, and plays that as the answer. A smug face appears when that happens.
 
 </details>
 

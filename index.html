@@ -26,6 +26,16 @@
 
   <p class="message" id="message" role="status" aria-live="polite">Type a word and press Enter.</p>
 
+  <svg class="face" id="face" hidden viewBox="0 0 120 100" role="img" aria-label="A smug grinning face">
+    <path class="face-head" d="M14 46C14 18 36 6 62 6s46 14 46 40c0 30-20 48-48 48S14 74 14 46z"/>
+    <path class="face-line" d="M30 34q10-10 22-2M68 30q12-8 24 2"/>
+    <path class="face-eye" d="M32 42q9-7 19 0q-9 5-19 0zM70 40q10-7 20 0q-10 5-20 0z"/>
+    <path class="face-line" d="M56 46q6 8-2 12"/>
+    <path class="face-mouth" d="M24 58q36 14 74-4q-4 30-38 32q-30 0-36-28z"/>
+    <path class="face-line" d="M27 66q34 12 68-3M33 76q28 9 56-4M42 61v24M54 64v23M66 64v22M78 61v20M89 57v14"/>
+    <path class="face-line" d="M20 54q4 2 6 6M102 50q-3 2-4 6"/>
+  </svg>
+
   <ul class="legend" aria-label="What the colours mean">
     <li><span class="chip hit"></span>right spot</li>
     <li><span class="chip near"></span>wrong spot</li>
@@ -34,7 +44,7 @@
 
   <section class="keys" id="keys" aria-label="Keyboard"></section>
 
-  <button class="again" id="again" type="button" hidden>Play again</button>
+  <button class="again" id="again" type="button">Restart</button>
 
   <p class="foot"><a class="nav" href="solver.html">Solver mode</a></p>
 </main>

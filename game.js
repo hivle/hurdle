@@ -9,8 +9,8 @@
  * encouraging-looking group that still leaves enough words to dodge the
  * remaining guesses. The word shown at the end fits every clue on the board.
  *
- * If the player corners it down to a single word anyway, it picks a new word
- * and recolours the earlier rows to match.
+ * If the player corners it down to a single word anyway, it invents a word that is not in
+ * the dictionary, one letter away from their guess, and plays that as the answer.
  */
 
 const LEN = 5;
@@ -50,9 +50,15 @@ const pickOne = (a) => a[Math.floor(Math.random() * a.length)];
 
 /**
  * Decide what to tell the player.
- * Returns { pattern, pool, cheated, rows } where rows is the (possibly rewritten) history.
+ * Returns { pattern, pool, fake, exhausted, rows }. `fake` is set once the game has had to
+ * invent an answer; `exhausted` is true on the turn that happens.
  */
-function respond(guess, pool, rows) {
+function respond(guess, pool, rows, fake) {
+  if (fake) {
+    // The answer is already a made-up word; no real guess can match it.
+    const pattern = clue(guess, fake);
+    return { pattern, pool: [], fake, exhausted: false, rows: [...rows, { guess, pattern }] };
+  }
   const turn = rows.length + 1;
   const left = TRIES - turn;
 
@@ -66,7 +72,7 @@ function respond(guess, pool, rows) {
     b.weight += e.common ? 1 : RARE_WEIGHT;
   }
 
-  if (buckets.size === 0) return changeMind(guess, rows);
+  if (buckets.size === 0) return inventWord(guess, rows);
 
   const all = [...buckets.values()];
   let options = all.filter((b) => b.weight >= KEEP[left]);
@@ -88,10 +94,14 @@ function respond(guess, pool, rows) {
   // get the same answer.
   let pick = options[0];
   if (left > 0) {
-    const top = options.filter((b) => score(b) > 0).slice(0, 8);
-    let roll = Math.random() * top.reduce((sum, b) => sum + score(b), 0);
+    // An all-grey clue (score 0) stays possible, just unlikely.
+    const top = options.filter((b) => score(b) > 0).slice(0, 7);
+    const grey = options.find((b) => score(b) === 0);
+    if (grey) top.push(grey);
+    const chance = (b) => score(b) + 0.5;
+    let roll = Math.random() * top.reduce((sum, b) => sum + chance(b), 0);
     for (const b of top) {
-      roll -= score(b);
+      roll -= chance(b);
       if (roll < 0) { pick = b; break; }
     }
   }
@@ -99,47 +109,54 @@ function respond(guess, pool, rows) {
   return {
     pattern: pick.pattern,
     pool: pick.words,
-    cheated: false,
+    fake: null,
+    exhausted: false,
     rows: [...rows, { guess, pattern: pick.pattern }],
   };
 }
 
+// Every three-letter run (including word start and end) seen in a common word. A made-up
+// word built only from these runs reads like English.
+const RUNS = new Set();
+for (const e of WORDS) {
+  if (!e.common) continue;
+  const padded = "^" + e.w + "$";
+  for (let i = 0; i + 3 <= padded.length; i++) RUNS.add(padded.slice(i, i + 3));
+}
+function soundsReal(word) {
+  const padded = "^" + word + "$";
+  for (let i = 0; i + 3 <= padded.length; i++) if (!RUNS.has(padded.slice(i, i + 3))) return false;
+  return true;
+}
+
+const VOWELS = "aeiou";
+const CONSONANTS = "bcdfghklmnprstvw";
+
 /**
- * The player found the only word left. Pick a different one and rewrite history to fit it.
- * Tries a sample of replacement words and prefers one that leaves enough other words in
- * play to keep dodging, then the one that keeps the board most colourful.
+ * The player found the only word left. Make up a word that isn't in the dictionary, one
+ * letter away from the guess, swapping a vowel for a vowel or a consonant for a consonant
+ * and keeping to letter runs found in real words, so it reads like one. Among those,
+ * prefers the one that fits the most clues already on the board.
  */
-function changeMind(guess, rows) {
-  const guesses = [...rows.map((r) => r.guess), guess];
-  const used = new Set(guesses);
-  const left = TRIES - guesses.length;
-  const free = WORDS.filter((e) => !used.has(e.w));
-
-  // Candidates: the words closest to the latest guess, plus a random sample.
-  const near = (e) => {
-    const p = clue(guess, e.w);
-    return 10 * count(p, "g") + 2 * count(p, "y") + (e.common ? 1 : 0);
-  };
-  const candidates = [...free].sort((a, b) => near(b) - near(a)).slice(0, 20);
-  for (let i = 0; i < 60; i++) candidates.push(pickOne(free));
-
-  let best = null;
-  for (const e of candidates) {
-    const newRows = guesses.map((g) => ({ guess: g, pattern: clue(g, e.w) }));
-    const pool = free.filter((f) => newRows.every((r) => clue(r.guess, f.w) === r.pattern));
-    const weight = pool.reduce((sum, f) => sum + (f.common ? 1 : RARE_WEIGHT), 0);
-    const colour = newRows.reduce((sum, r) => sum + 3 * count(r.pattern, "g") + count(r.pattern, "y"), 0);
-    const safe = Math.min(weight, KEEP[left]);
-    if (!best || safe > best.safe || (safe === best.safe && colour > best.colour)) {
-      best = { safe, colour, newRows, pool };
+function inventWord(guess, rows) {
+  let best = [];
+  let bestFit = -1;
+  const rate = (word) =>
+    (soundsReal(word) ? 100 : 0) + rows.filter((r) => clue(r.guess, word) === r.pattern).length;
+  for (let i = 0; i < LEN; i++) {
+    const swaps = VOWELS.includes(guess[i]) ? VOWELS : CONSONANTS;
+    for (const ch of swaps) {
+      if (ch === guess[i]) continue;
+      const word = guess.slice(0, i) + ch + guess.slice(i + 1);
+      if (VALID.has(word) || /(.)\1\1/.test(word)) continue;
+      const fit = rate(word);
+      if (fit > bestFit) { bestFit = fit; best = []; }
+      if (fit === bestFit) best.push(word);
     }
   }
-  return {
-    pattern: best.newRows[best.newRows.length - 1].pattern,
-    pool: best.pool,
-    cheated: true,
-    rows: best.newRows,
-  };
+  const fake = pickOne(best);
+  const pattern = clue(guess, fake);
+  return { pattern, pool: [], fake, exhausted: true, rows: [...rows, { guess, pattern }] };
 }
 
 /* ---------- interface ---------- */
@@ -163,7 +180,9 @@ const keysEl = document.getElementById("keys");
 const msgEl = document.getElementById("message");
 const againEl = document.getElementById("again");
 
-let pool, rows, current, busy, over;
+const faceEl = document.getElementById("face");
+
+let pool, rows, fake, current, busy, over;
 
 const say = (html) => { msgEl.innerHTML = html; };
 
@@ -268,45 +287,39 @@ function submit() {
   if (rows.some((r) => r.guess === current)) { say("You already tried that one."); shake(); return; }
 
   const guess = current;
-  const before = rows;
-  const res = respond(guess, pool, rows);
+  const res = respond(guess, pool, rows, fake);
   pool = res.pool;
   rows = res.rows;
+  fake = res.fake;
   current = "";
   busy = true;
 
   const r = rows.length - 1;
-  let wait = 0;
-  if (res.cheated) {
-    // Rewrite every earlier row that no longer matches the new word.
-    before.forEach((old, i) => {
-      if (old.pattern === rows[i].pattern) return;
-      for (let c = 0; c < LEN; c++) paintTile(i, c, old.guess[c], rows[i].pattern[c], wait + c * 60);
-      wait += 300;
-    });
-  }
-  for (let c = 0; c < LEN; c++) paintTile(r, c, guess[c], res.pattern[c], wait + c * REVEAL_MS);
+  for (let c = 0; c < LEN; c++) paintTile(r, c, guess[c], res.pattern[c], c * REVEAL_MS);
 
   setTimeout(() => {
     busy = false;
     paintKeys();
+    if (res.exhausted) faceEl.removeAttribute("hidden");
     if (rows.length === TRIES) return finish();
-    if (res.cheated) say("Hm. On reflection, I was thinking of a different word.");
-    else {
-      const greens = count(res.pattern, "g");
-      const level = greens === 0 && res.pattern.includes("y") ? 1 : greens;
-      say(pickOne(TAUNTS[level] || TAUNTS[4]));
-    }
-  }, wait + LEN * REVEAL_MS + 250);
+    if (res.exhausted) return say("Ooh. One letter off. Problem?");
+    const greens = count(res.pattern, "g");
+    const level = greens === 0 && res.pattern.includes("y") ? 1 : greens;
+    say(pickOne(TAUNTS[level] || TAUNTS[4]));
+  }, LEN * REVEAL_MS + 250);
 }
 
 function finish() {
   over = true;
-  const commons = pool.filter((e) => e.common);
-  const answer = pickOne(commons.length ? commons : pool).w;
-  say(pickOne(LOSSES).replace("%", answer));
+  if (fake) {
+    say("The word was <strong>" + fake + "</strong>. It's a real word. Look it up.");
+  } else {
+    const commons = pool.filter((e) => e.common);
+    const answer = pickOne(commons.length ? commons : pool).w;
+    say(pickOne(LOSSES).replace("%", answer));
+  }
   bumpStats();
-  againEl.hidden = false;
+  againEl.textContent = "Play again";
 }
 
 function press(key) {
@@ -322,12 +335,14 @@ function press(key) {
 function start() {
   pool = WORDS;
   rows = [];
+  fake = null;
   current = "";
   busy = false;
   over = false;
   buildBoard();
   paintKeys();
-  againEl.hidden = true;
+  againEl.textContent = "Restart";
+  faceEl.setAttribute("hidden", "");
   say("Type a word and press Enter.");
 }
 
@@ -340,7 +355,7 @@ keysEl.addEventListener("click", (e) => {
   const b = e.target.closest(".key");
   if (b) { press(b.dataset.key); b.blur(); }
 });
-againEl.addEventListener("click", start);
+againEl.addEventListener("click", () => { start(); againEl.blur(); });
 
 buildKeys();
 loadStats();
