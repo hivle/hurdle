@@ -14,11 +14,11 @@
  */
 
 const LEN = 5;
-const TRIES = 9;
+const TRIES = 8;
 const REVEAL_MS = 220;
 
 // Minimum weight of words to keep in play, indexed by guesses left after this one.
-const KEEP = [0, 2, 4, 8, 15, 25, 40, 60, 100];
+const KEEP = [0, 2, 4, 8, 15, 30, 60, 100];
 const RARE_WEIGHT = 0.2;
 
 const split = (s) => s.match(/.{5}/g);

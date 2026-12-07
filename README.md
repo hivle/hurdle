@@ -1,6 +1,6 @@
 # Hurdle
 
-A five-letter word-guessing game for the browser. Guess the word in nine tries.
+A five-letter word-guessing game for the browser. Guess the word in eight tries.
 
 After each guess, every letter is marked:
 
