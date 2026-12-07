@@ -212,7 +212,14 @@ h1 .dot { color: var(--accent); }
 .face-accent { fill: var(--accent); stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
 .face-grin { fill: var(--on-color); stroke: var(--ink); stroke-width: 4; stroke-linejoin: round; }
 @keyframes pop-in { from { transform: scale(0) rotate(-20deg); } to { transform: scale(1) rotate(0); } }
-@media (prefers-reduced-motion: reduce) { .face, .bubble { animation: none; } }
+/* The goblin's big pupil rolls around, its eyebrows waggle and its tongue wags. */
+.roll { transform-origin: 48px 52px; animation: roll 1.8s linear infinite; }
+.waggle { animation: waggle 1.2s ease-in-out infinite; }
+.wag { transform-origin: 84px 102px; animation: wag 0.5s ease-in-out infinite alternate; }
+@keyframes roll { to { transform: rotate(360deg); } }
+@keyframes waggle { 0%, 60%, 100% { transform: none; } 70%, 90% { transform: translateY(-5px); } 80% { transform: translateY(0); } }
+@keyframes wag { from { transform: rotate(-12deg); } to { transform: rotate(14deg); } }
+@media (prefers-reduced-motion: reduce) { .face, .bubble, .roll, .waggle, .wag { animation: none; } }
 
 /* ---------- solver page ---------- */
 .nav { color: var(--ink); font-size: 13px; white-space: nowrap; margin-top: 8px; }
