@@ -10,8 +10,9 @@
  * remaining guesses. The word shown at the end fits every clue on the board.
  *
  * If the player corners it down to a single word anyway, it invents an answer that is not
- * in the dictionary, close to their guess, and re-invents it on every guess after. Only when
- * no made-up answer can fit the board any more does it give in and let the player win.
+ * in the dictionary, close to their guess, and re-invents it on every guess after. It only
+ * gives in when no made-up answer fits the board, all 26 letters have been typed and four
+ * positions are locked in green.
  */
 
 const LEN = 5;
@@ -174,13 +175,31 @@ function everythingThatFits(rows, limit) {
 }
 
 /**
+ * The only way the game admits defeat: the player has typed all 26 letters somewhere on the
+ * board and has at least four positions locked in green, so the last open spot has no
+ * letter left to hide behind.
+ */
+function outOfLetters(rows, guess) {
+  const typed = new Set(guess);
+  const locked = new Set();
+  for (const r of rows) {
+    for (let i = 0; i < LEN; i++) {
+      typed.add(r.guess[i]);
+      if (r.pattern[i] === "g") locked.add(i);
+    }
+  }
+  return typed.size === 26 && locked.size >= 4;
+}
+
+/**
  * The player has run the dictionary dry. Make up an answer that isn't a word, as close to
  * their guess as possible, and keep doing so on every later guess: the made-up answer
  * moves again so the newest guess is also nearly right.
  *
- * The made-up answer must fit every clue on the board and must not be anything the player
- * has typed. When nothing like that is left and the guess itself fits the board, the game
- * has run out of lies and the player wins.
+ * The made-up answer must not be anything the player has typed, and fits every clue on the
+ * board for as long as that is possible. When nothing fits any more, the game concedes only
+ * if the player is also out of letters (see outOfLetters); otherwise it bluffs on with the
+ * closest non-word, even though that breaks a clue.
  */
 function inventWord(guess, rows, prevFake) {
   const used = new Set(rows.map((r) => r.guess).concat(guess));
@@ -190,10 +209,10 @@ function inventWord(guess, rows, prevFake) {
   if (options) {
     options = options.filter(allowed);
     if (options.length === 0) {
-      if (rows.every((r) => clue(r.guess, guess) === r.pattern)) {
+      if (outOfLetters(rows, guess) && rows.every((r) => clue(r.guess, guess) === r.pattern)) {
         return { pattern: "ggggg", pool: [], fake: guess, won: true, exhausted: false, rows: [...rows, { guess, pattern: "ggggg" }] };
       }
-      options = null; // the guess contradicts the board, so it cannot be the answer either
+      options = null; // not beaten yet: fall back to the closest non-word, even if it breaks a clue
     }
   }
   if (!options) {

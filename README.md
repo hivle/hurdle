@@ -44,7 +44,7 @@ The game keeps every word that still fits the clues it has given. For each guess
 
 The word revealed at the end fits every clue on the board (a made-up one fits as many as it can). If you manage to corner it down to a single word, it makes up an answer that isn't in the dictionary, one letter away from your guess. On every guess after that it makes up a new one, so each guess is again nearly right. Once that happens, or once you have all but run out of ordinary words, it also accepts made-up guesses that fit the clues, so you are never stuck. A smug grinning face appears when this starts and offers you the solver.
 
-The one way to win: every made-up answer has to fit the clues on the board. If you corner it so thoroughly that no made-up answer can fit any more, your guess is accepted, the win is counted and the face turns glum. With six guesses that almost never happens.
+The one way to win: the game concedes only when it has no real word left, no made-up answer fits the clues any more, you have typed all 26 letters somewhere on the board, and at least four positions are locked in green. Then your guess is accepted, the win is counted and the face turns glum. With six guesses that is next to impossible; short of it, the game keeps bluffing even if its answer contradicts a clue.
 
 </details>
 
