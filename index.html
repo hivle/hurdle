@@ -27,15 +27,28 @@
   <p class="message" id="message" role="status" aria-live="polite">Type a word and press Enter.</p>
 
   <div class="troll" id="face" hidden>
-  <svg class="face" viewBox="0 0 120 110" role="img" aria-label="A smug face giving a sideways look and a crooked grin">
+  <svg class="face" viewBox="0 0 120 110" role="img" aria-labelledby="face-label">
+    <title id="face-label">A smug face giving a sideways look and a crooked grin</title>
     <path class="face-head" d="M14 56C12 28 34 10 62 12c28 0 46 18 44 44c-2 28-22 44-48 42C34 98 16 82 14 56z"/>
-    <path class="face-line" d="M28 37q11-5 22 0M68 28q12-9 23 0"/>
-    <path class="face-grin" d="M30 46h20a10 10 0 0 1-20 0zM68 42h22a11 11 0 0 1-22 0z"/>
-    <circle class="face-eye" cx="45" cy="49" r="3.5"/>
-    <circle class="face-eye" cx="85" cy="45" r="3.5"/>
-    <path class="face-grin" d="M30 68q30 10 62-9q1 27-30 31q-26 2-32-22z"/>
-    <path class="face-line thin" d="M34 78q28 9 56-7M44 72l-1 14M57 74v15M70 72l1 15M82 67l2 14"/>
-    <path class="face-line thin" d="M94 54q4 2 3 8"/>
+    <g class="smug">
+      <path class="face-line" d="M28 37q11-5 22 0M68 28q12-9 23 0"/>
+      <path class="face-grin" d="M30 46h20a10 10 0 0 1-20 0zM68 42h22a11 11 0 0 1-22 0z"/>
+      <circle class="face-eye" cx="45" cy="49" r="3.5"/>
+      <circle class="face-eye" cx="85" cy="45" r="3.5"/>
+      <path class="face-grin" d="M30 68q30 10 62-9q1 27-30 31q-26 2-32-22z"/>
+      <path class="face-line thin" d="M34 78q28 9 56-7M44 72l-1 14M57 74v15M70 72l1 15M82 67l2 14"/>
+      <path class="face-line thin" d="M94 54q4 2 3 8"/>
+    </g>
+    <g class="glum">
+      <path class="face-line" d="M28 40l20-8M90 36l-20-8"/>
+      <circle class="face-grin" cx="40" cy="50" r="9"/>
+      <circle class="face-grin" cx="78" cy="46" r="10"/>
+      <circle class="face-eye" cx="41" cy="54" r="3.5"/>
+      <circle class="face-eye" cx="79" cy="50" r="3.5"/>
+      <path class="face-line" d="M38 84q22-18 46-4"/>
+      <path class="face-line thin" d="M56 90q6-4 12 0"/>
+      <path class="face-tear" d="M88 60q7 10 0 14q-7-4 0-14z"/>
+    </g>
   </svg>
   <a class="bubble" href="solver.html">Need a hand? Try the solver.</a>
   </div>

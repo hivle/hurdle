@@ -213,9 +213,14 @@ h1 .dot { color: var(--accent); }
 .face-eye { fill: var(--ink); }
 .face-line { fill: none; stroke: var(--ink); stroke-width: 4; stroke-linecap: round; }
 .face-line.thin { stroke-width: 2.5; }
+/* The same face, beaten: shown instead of the grin when the player wins. */
+.face-tear { fill: var(--hit); stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; animation: drip 1.6s ease-in infinite; }
+.glum, .troll.sad .smug, .troll.sad .bubble { display: none; }
+.troll.sad .glum { display: inline; }
+@keyframes drip { 0%, 30% { transform: none; opacity: 1; } 100% { transform: translateY(26px); opacity: 0; } }
 .face-grin { fill: var(--on-color); stroke: var(--ink); stroke-width: 4; stroke-linejoin: round; }
 @keyframes pop-in { from { transform: scale(0) rotate(-20deg); } to { transform: scale(1) rotate(0); } }
-@media (prefers-reduced-motion: reduce) { .face, .bubble { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .face, .bubble, .face-tear { animation: none; } }
 
 /* ---------- solver page ---------- */
 .nav { color: var(--ink); font-size: 13px; white-space: nowrap; margin-top: 8px; }
