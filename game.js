@@ -20,7 +20,7 @@ const TRIES = 7;
 const REVEAL_MS = 220;
 
 // Minimum weight of words to keep in play, indexed by guesses left after this one.
-const KEEP = [0, 2, 5, 12, 25, 50, 100];
+const KEEP = [0, 1, 3, 6, 12, 25, 50];
 const RARE_WEIGHT = 0.2;
 
 const split = (s) => s.match(/.{5}/g);
@@ -83,8 +83,8 @@ function respond(guess, pool, rows, fake) {
     options = all.filter((b) => b.weight === max);
   }
 
-  // Hope grows over the game: allow roughly two more "right spot" letters every three turns, up to four.
-  const cap = Math.min(4, Math.ceil((turn * 2) / 3));
+  // Hope grows over the game: two "right spot" letters on the first guess, three on the third, four from the fifth.
+  const cap = Math.min(4, 1 + Math.ceil(turn / 2));
   const score = (b) => {
     const g = count(b.pattern, "g");
     const y = count(b.pattern, "y");
@@ -100,7 +100,7 @@ function respond(guess, pool, rows, fake) {
     const top = options.filter((b) => score(b) > 0).slice(0, 7);
     const grey = options.find((b) => score(b) === 0);
     if (grey) top.push(grey);
-    const chance = (b) => score(b) + 0.5;
+    const chance = (b) => score(b) * score(b) + 0.25;
     let roll = Math.random() * top.reduce((sum, b) => sum + chance(b), 0);
     for (const b of top) {
       roll -= chance(b);
