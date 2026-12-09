@@ -17,6 +17,10 @@
 
 const LEN = 5;
 const TRIES = 7;
+// How often a made-up answer is drawn from everything that fits instead of hugging the guess.
+const DODGE = 1;
+// How often a dodge goes further and picks the answer that gives away the least.
+const HIDE = 0.75;
 const REVEAL_MS = 220;
 
 // Minimum weight of words to keep in play, indexed by guesses left after this one.
@@ -74,7 +78,14 @@ function respond(guess, pool, rows, fake) {
     b.weight += e.common ? 1 : RARE_WEIGHT;
   }
 
-  if (buckets.size === 0) return inventWord(guess, rows, null);
+  if (buckets.size === 0) {
+    // Cornered: this guess is the last real word that fits. With two guesses to spare the game
+    // gives up; with one to spare it gives up half the time.
+    if (pool.length > 0 && (left >= 2 || (left === 1 && Math.random() < 0.5))) {
+      return { pattern: "ggggg", pool: [], fake: guess, won: true, exhausted: false, rows: [...rows, { guess, pattern: "ggggg" }] };
+    }
+    return inventWord(guess, rows, null);
+  }
 
   const all = [...buckets.values()];
   let options = all.filter((b) => b.weight >= KEEP[left]);
@@ -249,7 +260,19 @@ function inventWord(guess, rows, prevFake) {
     if (score > bestScore) { bestScore = score; best = []; }
     if (score === bestScore) best.push(word);
   }
-  const fake = options.includes(prevFake) ? prevFake : pickOne(best);
+  // Before the last guess the game sometimes dodges: any answer that fits, not the nearest one,
+  // so a made-up guess cannot be relied on to light up four spots.
+  const dodge = rows.length < TRIES - 1 && Math.random() < DODGE;
+  let from = best;
+  if (dodge) {
+    from = options;
+    if (Math.random() < HIDE) {
+      // Hide: of everything that fits, the answers that light up the fewest spots.
+      const fewest = Math.min(...options.map((w) => count(clue(guess, w), "g")));
+      from = options.filter((w) => count(clue(guess, w), "g") === fewest);
+    }
+  }
+  const fake = options.includes(prevFake) ? prevFake : pickOne(from);
   const pattern = clue(guess, fake);
   return { pattern, pool: [], fake, exhausted: !prevFake, rows: [...rows, { guess, pattern }] };
 }

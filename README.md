@@ -44,7 +44,7 @@ The game keeps every word that still fits the clues it has given. For each guess
 
 The word revealed at the end fits every clue on the board (a made-up one fits as many as it can). If you manage to corner it down to a single word, it makes up an answer that isn't in the dictionary, one letter away from your guess. On every guess after that it makes up a new one, so each guess is again nearly right. Once that happens, or once you have all but run out of ordinary words, it also accepts made-up guesses that fit the clues, so you are never stuck. A smug grinning face appears when this starts and offers you the solver.
 
-The one way to win: the game concedes when you have typed all 26 letters somewhere on the board, at least four positions are locked in green, and your guess is the only thing left: it fits every clue and no other real word does. Then the guess is accepted, even if it is not a real word, the win is counted and the face turns glum. Short of that, the game keeps bluffing with made-up words.
+There are two ways to win, both rare. **Corner it early:** guess the last real word that still fits with two guesses to spare and the game gives up; with one guess to spare it gives up half the time. **Run it out of letters:** once all 26 letters have been typed somewhere on the board and at least four positions are locked in green, a guess that fits every clue wins if no other real word fits, even if the guess is not a real word. Short of that the game keeps bluffing with made-up words, and it dodges made-up guesses so they cannot be relied on to light up four spots. In simulation, ordinary play wins roughly 5 to 15 games in 100, and the best known line about 37.
 
 </details>
 
