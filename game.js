@@ -56,6 +56,9 @@ const pickOne = (a) => a[Math.floor(Math.random() * a.length)];
  * invent an answer; `exhausted` is true on the turn that happens.
  */
 function respond(guess, pool, rows, fake) {
+  if (beaten(guess, rows)) {
+    return { pattern: "ggggg", pool: [], fake: guess, won: true, exhausted: false, rows: [...rows, { guess, pattern: "ggggg" }] };
+  }
   // Once the answer is a made-up word, keep re-inventing it around each new guess.
   if (fake) return inventWord(guess, rows, fake);
   const turn = rows.length + 1;
@@ -192,6 +195,18 @@ function outOfLetters(rows, guess) {
 }
 
 /**
+ * The player has won: the alphabet is used up, four spots are green, the guess fits
+ * every clue, and no other real word does. Made-up words are no escape at this point.
+ */
+function beaten(guess, rows) {
+  if (!outOfLetters(rows, guess)) return false;
+  const fits = (word) => rows.every((r) => clue(r.guess, word) === r.pattern);
+  if (!fits(guess)) return false;
+  const used = new Set(rows.map((r) => r.guess));
+  return !WORDS.some((e) => e.w !== guess && !used.has(e.w) && fits(e.w));
+}
+
+/**
  * The player has run the dictionary dry. Make up an answer that isn't a word, as close to
  * their guess as possible, and keep doing so on every later guess: the made-up answer
  * moves again so the newest guess is also nearly right.
@@ -205,15 +220,14 @@ function inventWord(guess, rows, prevFake) {
   const used = new Set(rows.map((r) => r.guess).concat(guess));
   const allowed = (word) => !VALID.has(word) && !used.has(word);
 
+  if (beaten(guess, rows)) {
+    return { pattern: "ggggg", pool: [], fake: guess, won: true, exhausted: false, rows: [...rows, { guess, pattern: "ggggg" }] };
+  }
+
   let options = everythingThatFits(rows, 150000);
   if (options) {
     options = options.filter(allowed);
-    if (options.length === 0) {
-      if (outOfLetters(rows, guess) && rows.every((r) => clue(r.guess, guess) === r.pattern)) {
-        return { pattern: "ggggg", pool: [], fake: guess, won: true, exhausted: false, rows: [...rows, { guess, pattern: "ggggg" }] };
-      }
-      options = null; // not beaten yet: fall back to the closest non-word, even if it breaks a clue
-    }
+    if (options.length === 0) options = null; // nothing fits: fall back to the closest non-word, even if it breaks a clue
   }
   if (!options) {
     // Too early to list everything (or nothing fits): look near the guess instead.

@@ -38,13 +38,13 @@ The link to it is hidden. It appears when you corner the game (see the spoiler b
 <details>
 <summary>How it works (spoiler)</summary>
 
-There is no secret word, and in practice you cannot win.
+There is no secret word, and winning takes a plan and some luck.
 
 The game keeps every word that still fits the clues it has given. For each guess it groups those words by the clue they would produce, discards the "all correct" group, and picks the most encouraging clue that still leaves it enough words to dodge your remaining guesses. It allows more "right spot" letters as the game goes on, so the last rows tend to land one letter short.
 
 The word revealed at the end fits every clue on the board (a made-up one fits as many as it can). If you manage to corner it down to a single word, it makes up an answer that isn't in the dictionary, one letter away from your guess. On every guess after that it makes up a new one, so each guess is again nearly right. Once that happens, or once you have all but run out of ordinary words, it also accepts made-up guesses that fit the clues, so you are never stuck. A smug grinning face appears when this starts and offers you the solver.
 
-The one way to win: the game concedes only when it has no real word left, no made-up answer fits the clues any more, you have typed all 26 letters somewhere on the board, and at least four positions are locked in green. Then your guess is accepted, the win is counted and the face turns glum. With seven guesses that is possible on paper but next to impossible in practice; short of it, the game keeps bluffing even if its answer contradicts a clue.
+The one way to win: the game concedes when you have typed all 26 letters somewhere on the board, at least four positions are locked in green, and your guess is the only thing left: it fits every clue and no other real word does. Then the guess is accepted, even if it is not a real word, the win is counted and the face turns glum. Short of that, the game keeps bluffing with made-up words.
 
 </details>
 
