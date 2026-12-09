@@ -356,6 +356,7 @@ function submit() {
   fake = res.fake;
   current = "";
   busy = true;
+  save();
 
   const r = rows.length - 1;
   for (let c = 0; c < LEN; c++) paintTile(r, c, guess[c], res.pattern[c], c * REVEAL_MS);
@@ -367,11 +368,13 @@ function submit() {
     if (res.exhausted) faceEl.removeAttribute("hidden");
     if (rows.length === TRIES) return finish();
     if (res.exhausted) {
-      return say(count(res.pattern, "g") === 4 ? "Ooh. One letter off. Problem?" : "Ooh. Not quite. Problem?");
+      say(count(res.pattern, "g") === 4 ? "Ooh. One letter off. Problem?" : "Ooh. Not quite. Problem?");
+      return save();
     }
     const greens = count(res.pattern, "g");
     const level = greens === 0 && res.pattern.includes("y") ? 1 : greens;
     say(pickOne(TAUNTS[level] || TAUNTS[4]));
+    save();
   }, LEN * REVEAL_MS + 250);
 }
 
@@ -408,6 +411,7 @@ function finishWon(word) {
   bumpStat("played");
   bumpStat("won");
   againEl.textContent = "Play again";
+  save();
 }
 
 // Pressing A five times in a row reveals the link to the solver.
@@ -417,10 +421,11 @@ function press(key) {
   if (aStreak >= 5) document.getElementById("secret").hidden = false;
   if (busy || over) return;
   if (key === "Enter") return submit();
-  if (key === "Backspace") { current = current.slice(0, -1); return drawCurrent(); }
+  if (key === "Backspace") { current = current.slice(0, -1); drawCurrent(); return save(); }
   if (/^[a-z]$/i.test(key) && current.length < LEN) {
     current += key.toLowerCase();
     drawCurrent();
+    save();
   }
 }
 
@@ -447,9 +452,63 @@ keysEl.addEventListener("click", (e) => {
   const b = e.target.closest(".key");
   if (b) { press(b.dataset.key); b.blur(); }
 });
-againEl.addEventListener("click", () => { start(); againEl.blur(); });
+againEl.addEventListener("click", () => { start(); save(); againEl.blur(); });
+
+/* ---------- carrying a game over to another tab ---------- */
+
+// The game in progress is kept in the browser's storage after every change.
+// A page that opens it in a new tab leaves a fresh time stamp under
+// "resume:<this page's path>"; seeing one, the game picks up where it was.
+const LIVE = "hurdle-live";
+
+function save() {
+  try {
+    localStorage.setItem(LIVE, JSON.stringify({
+      pool: pool === WORDS ? null : pool.map((e) => e.w),
+      rows, fake, current, over,
+      message: msgEl.innerHTML,
+      face: !faceEl.hasAttribute("hidden"),
+    }));
+  } catch (e) { /* storage unavailable */ }
+}
+
+function wantsResume() {
+  try {
+    const key = "resume:" + location.pathname;
+    const at = Number(localStorage.getItem(key));
+    localStorage.removeItem(key);
+    return at > 0 && Date.now() - at < 60000;
+  } catch (e) { return false; }
+}
+
+function resume() {
+  const kept = JSON.parse(localStorage.getItem(LIVE));
+  const byWord = new Map(WORDS.map((e) => [e.w, e]));
+  start();
+  pool = kept.pool ? kept.pool.map((w) => byWord.get(w)).filter(Boolean) : WORDS;
+  rows = kept.rows;
+  fake = kept.fake || null;
+  over = !!kept.over;
+  rows.forEach(({ guess, pattern }, r) => {
+    for (let c = 0; c < LEN; c++) {
+      const t = tileAt(r, c);
+      t.textContent = guess[c];
+      t.className = "tile " + NAMES[pattern[c]];
+      t.setAttribute("aria-label", guess[c] + ", " + NAMES[pattern[c]]);
+    }
+  });
+  paintKeys();
+  if (!over) { current = kept.current || ""; drawCurrent(); }
+  if (kept.face) faceEl.removeAttribute("hidden");
+  if (over) againEl.textContent = "Play again";
+  say(kept.message);
+}
 
 buildKeys();
 loadStat("played");
 loadStat("won");
 start();
+if (wantsResume()) {
+  try { resume(); } catch (e) { start(); }
+}
+save();
