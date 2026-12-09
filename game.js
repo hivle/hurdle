@@ -401,6 +401,7 @@ function finish() {
   }
   bumpStat("played");
   againEl.textContent = "Play again";
+  save();
 }
 
 /** The game ran out of made-up answers that fit the board. */
