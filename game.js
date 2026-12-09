@@ -10,7 +10,8 @@
  * remaining guesses. The word shown at the end fits every clue on the board.
  *
  * If the player corners it down to a single word anyway, it invents an answer that is not
- * in the dictionary, one letter away from their guess, and re-invents it on every guess after.
+ * in the dictionary, close to their guess, and re-invents it on every guess after. Only when
+ * no made-up answer can fit the board any more does it give in and let the player win.
  */
 
 const LEN = 5;
@@ -140,36 +141,82 @@ function oneOff(word) {
 }
 
 /**
+ * Every five-letter string that fits all the clues in `rows`, or null when there are too
+ * many to list (which only happens while the board still says very little).
+ *
+ * Works out which letters each position can still hold, then checks every combination
+ * against the clues in full.
+ */
+function everythingThatFits(rows, limit) {
+  const slots = Array.from({ length: LEN }, () => new Set(ALPHABET));
+  for (const { guess, pattern } of rows) {
+    for (let i = 0; i < LEN; i++) {
+      const ch = guess[i];
+      if (pattern[i] === "g") { slots[i] = new Set(slots[i].has(ch) ? ch : ""); continue; }
+      slots[i].delete(ch);
+      // Grey with no green or orange copy of the letter in this row: it is nowhere in the word.
+      const elsewhere = [...guess].some((c, k) => c === ch && pattern[k] !== "x");
+      if (pattern[i] === "x" && !elsewhere) for (const slot of slots) slot.delete(ch);
+    }
+  }
+  if (slots.reduce((n, slot) => n * slot.size, 1) > limit) return null;
+
+  const out = [];
+  const build = (prefix) => {
+    if (prefix.length === LEN) {
+      if (rows.every((r) => clue(r.guess, prefix) === r.pattern)) out.push(prefix);
+      return;
+    }
+    for (const ch of slots[prefix.length]) build(prefix + ch);
+  };
+  build("");
+  return out;
+}
+
+/**
  * The player has run the dictionary dry. Make up an answer that isn't a word, as close to
  * their guess as possible, and keep doing so on every later guess: the made-up answer
  * moves again so the newest guess is also nearly right.
  *
- * Tries everything one or two letters away from the guess (plus the previous made-up
- * answer and its neighbours) and picks, in order of importance: fits the most clues
- * already on the board, reads like English, shares the most letters with the guess.
+ * The made-up answer must fit every clue on the board and must not be anything the player
+ * has typed. When nothing like that is left and the guess itself fits the board, the game
+ * has run out of lies and the player wins.
  */
 function inventWord(guess, rows, prevFake) {
-  const tried = new Set(oneOff(guess));
-  for (const w of [...tried]) for (const v of oneOff(w)) tried.add(v);
-  if (prevFake) {
-    tried.add(prevFake);
-    for (const w of oneOff(prevFake)) tried.add(w);
+  const used = new Set(rows.map((r) => r.guess).concat(guess));
+  const allowed = (word) => !VALID.has(word) && !used.has(word);
+
+  let options = everythingThatFits(rows, 150000);
+  if (options) {
+    options = options.filter(allowed);
+    if (options.length === 0) {
+      if (rows.every((r) => clue(r.guess, guess) === r.pattern)) {
+        return { pattern: "ggggg", pool: [], fake: guess, won: true, exhausted: false, rows: [...rows, { guess, pattern: "ggggg" }] };
+      }
+      options = null; // the guess contradicts the board, so it cannot be the answer either
+    }
+  }
+  if (!options) {
+    // Too early to list everything (or nothing fits): look near the guess instead.
+    const near = new Set(oneOff(guess));
+    for (const w of [...near]) for (const v of oneOff(w)) near.add(v);
+    if (prevFake) near.add(prevFake);
+    const nearby = [...near].filter(allowed);
+    const fit = (word) => rows.filter((r) => clue(r.guess, word) === r.pattern).length;
+    const most = Math.max(...nearby.map(fit));
+    options = nearby.filter((word) => fit(word) === most);
   }
 
-  // Never land on something the player has typed, now that made-up guesses are allowed.
-  const used = new Set(rows.map((r) => r.guess).concat(guess));
-
+  // Among what's left: reads like English first, then shares the most letters with the guess.
   let best = [];
   let bestScore = -1;
-  for (const word of tried) {
-    if (VALID.has(word) || used.has(word) || /(.)\1\1/.test(word)) continue;
+  for (const word of options) {
     const p = clue(guess, word);
-    const fit = rows.filter((r) => clue(r.guess, word) === r.pattern).length;
-    const score = 1000 * fit + (soundsReal(word) ? 100 : 0) + 10 * count(p, "g") + count(p, "y");
+    const score = (soundsReal(word) && !/(.)\1\1/.test(word) ? 100 : 0) + 10 * count(p, "g") + count(p, "y");
     if (score > bestScore) { bestScore = score; best = []; }
     if (score === bestScore) best.push(word);
   }
-  const fake = best.includes(prevFake) ? prevFake : pickOne(best);
+  const fake = options.includes(prevFake) ? prevFake : pickOne(best);
   const pattern = clue(guess, fake);
   return { pattern, pool: [], fake, exhausted: !prevFake, rows: [...rows, { guess, pattern }] };
 }
@@ -201,16 +248,16 @@ let pool, rows, fake, current, busy, over;
 
 const say = (html) => { msgEl.innerHTML = html; };
 
-function loadStats() {
-  let played = 0;
-  try { played = parseInt(localStorage.getItem("hurdle-played"), 10) || 0; } catch (e) { /* storage unavailable */ }
-  document.getElementById("stat-played").textContent = played;
-  return played;
+function loadStat(name) {
+  let n = 0;
+  try { n = parseInt(localStorage.getItem("hurdle-" + name), 10) || 0; } catch (e) { /* storage unavailable */ }
+  document.getElementById("stat-" + name).textContent = n;
+  return n;
 }
-function bumpStats() {
-  const played = loadStats() + 1;
-  try { localStorage.setItem("hurdle-played", played); } catch (e) { /* storage unavailable */ }
-  document.getElementById("stat-played").textContent = played;
+function bumpStat(name) {
+  const n = loadStat(name) + 1;
+  try { localStorage.setItem("hurdle-" + name, n); } catch (e) { /* storage unavailable */ }
+  document.getElementById("stat-" + name).textContent = n;
 }
 
 function buildBoard() {
@@ -316,6 +363,7 @@ function submit() {
   setTimeout(() => {
     busy = false;
     paintKeys();
+    if (res.won) return finishWon(guess);
     if (res.exhausted) faceEl.removeAttribute("hidden");
     if (rows.length === TRIES) return finish();
     if (res.exhausted) {
@@ -348,7 +396,17 @@ function finish() {
     const answer = pickOne(commons.length ? commons : pool).w;
     say(pickOne(LOSSES).replace("%", answer));
   }
-  bumpStats();
+  bumpStat("played");
+  againEl.textContent = "Play again";
+}
+
+/** The game ran out of made-up answers that fit the board. */
+function finishWon(word) {
+  over = true;
+  faceEl.setAttribute("hidden", "");
+  say("Fine. <strong>" + word + "</strong>. You win. I'm out of excuses.");
+  bumpStat("played");
+  bumpStat("won");
   againEl.textContent = "Play again";
 }
 
@@ -392,5 +450,6 @@ keysEl.addEventListener("click", (e) => {
 againEl.addEventListener("click", () => { start(); againEl.blur(); });
 
 buildKeys();
-loadStats();
+loadStat("played");
+loadStat("won");
 start();

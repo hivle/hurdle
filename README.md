@@ -38,11 +38,13 @@ The link to it is hidden. It appears when you corner the game (see the spoiler b
 <details>
 <summary>How it works (spoiler)</summary>
 
-There is no secret word, and you cannot win.
+There is no secret word, and in practice you cannot win.
 
 The game keeps every word that still fits the clues it has given. For each guess it groups those words by the clue they would produce, discards the "all correct" group, and picks the most encouraging clue that still leaves it enough words to dodge your remaining guesses. It allows more "right spot" letters as the game goes on, so the last rows tend to land one letter short.
 
 The word revealed at the end fits every clue on the board (a made-up one fits as many as it can). If you manage to corner it down to a single word, it makes up an answer that isn't in the dictionary, one letter away from your guess. On every guess after that it makes up a new one, so each guess is again nearly right. Once that happens, or once you have all but run out of ordinary words, it also accepts made-up guesses that fit the clues, so you are never stuck. A smug grinning face appears when this starts and offers you the solver.
+
+The one way to win: every made-up answer has to fit the clues on the board. If you corner it so thoroughly that no made-up answer can fit any more, your guess is accepted and the win is counted. With six guesses that almost never happens.
 
 </details>
 
