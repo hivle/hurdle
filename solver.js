@@ -133,7 +133,30 @@ if (typeof document !== "undefined") {
     if (!/^[a-z]{5}$/.test(word)) return "Enter a five-letter word.";
     if (!INDEX.has(word)) return "“" + word.toUpperCase() + "” isn't in my word list.";
     if (rows.length >= MAX_ROWS) return "That's the most guesses I can track. Remove one with \u00d7 to add another.";
-    rows.push({ word, marks: [0, 0, 0, 0, 0] });
+    rows.push({ word, marks: guessMarks(word) });
+    return "";
+  }
+
+  /** Colours a new guess from what earlier rows already showed, so only new letters need tapping. */
+  function guessMarks(word) {
+    const spot = {};
+    const present = new Set();
+    for (const r of rows) {
+      r.marks.forEach((m, k) => {
+        if (m === 2) spot[k] = r.word[k];
+        if (m === 1) present.add(r.word[k]);
+      });
+    }
+    return [...word].map((ch, k) => (spot[k] === ch ? 2 : present.has(ch) ? 1 : 0));
+  }
+
+  /** Copies the board from the game in progress on this device, if there is one. */
+  function loadGame() {
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem("hurdle-live")); } catch (e) { /* no storage */ }
+    const played = saved && Array.isArray(saved.rows) ? saved.rows.filter((r) => INDEX.has(r.guess) && /^[gyx]{5}$/.test(r.pattern)) : [];
+    if (played.length === 0) return "No game in progress to load.";
+    rows = played.slice(0, MAX_ROWS).map((r) => ({ word: r.guess, marks: [...r.pattern].map((c) => "xyg".indexOf(c)) }));
     return "";
   }
 
@@ -202,5 +225,11 @@ if (typeof document !== "undefined") {
     input.focus();
   });
 
-  update();
+  document.getElementById("load").addEventListener("click", () => {
+    const err = loadGame();
+    update(err || "Loaded " + rows.length + (rows.length === 1 ? " guess" : " guesses") + " from your game.");
+  });
+
+  // Open with the game's board already filled in when there is one.
+  update(loadGame() ? "" : "Loaded your game. New guesses are coloured from what's already known.");
 }

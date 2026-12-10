@@ -15,7 +15,7 @@
   <header class="top">
     <div>
       <h1>Solver<span class="dot">.</span></h1>
-      <p class="tag">Enter each guess you made, then tap its letters to match the colours you got.</p>
+      <p class="tag">Your current game loads automatically. For other guesses, add them and tap any letter to fix its colour.</p>
     </div>
     <a class="nav" href="index.html">Play the game</a>
   </header>
@@ -26,6 +26,7 @@
       <input id="word" name="word" type="text" maxlength="5" inputmode="text" autocapitalize="none" spellcheck="false" placeholder="5 letters">
       <button type="submit" class="btn">Add guess</button>
     </div>
+    <button type="button" class="link" id="load">Load my current game</button>
   </form>
 
   <section class="board" id="rows" aria-label="Your guesses"></section>
