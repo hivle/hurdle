@@ -19,6 +19,8 @@ const LEN = 5;
 const TRIES = 7;
 // How often a made-up answer is drawn from everything that fits instead of hugging the guess.
 const DODGE = 1;
+// Chance the game gives up when cornered, by guesses still to spare (0, 1, 2, 3 or more).
+const MERCY = [0, 0.15, 0.5, 1];
 // How often a dodge goes further and picks the answer that gives away the least.
 const HIDE = 0.75;
 const REVEAL_MS = 220;
@@ -79,8 +81,9 @@ function respond(guess, pool, rows, fake) {
   }
 
   if (buckets.size === 0) {
-    // Cornered: this guess is the last real word that fits. With a guess to spare, give up.
-    if (pool.length > 0 && left >= 1) {
+    // Cornered: this guess is the last real word that fits. The earlier it happens, the more
+    // likely the game gives up; otherwise it slips away with a made-up word.
+    if (pool.length > 0 && Math.random() < MERCY[Math.min(left, 3)]) {
       return { pattern: "ggggg", pool: [], fake: guess, won: true, exhausted: false, rows: [...rows, { guess, pattern: "ggggg" }] };
     }
     return inventWord(guess, rows, null);
@@ -207,7 +210,8 @@ function lockedSpots(rows) {
 }
 
 function alphabetDone(rows, guess) {
-  return new Set(rows.map((r) => r.guess).join("") + guess).size === 26;
+  // "Done" from 24 letters on, so the guard is already up for the guess before the last letters go in.
+  return new Set(rows.map((r) => r.guess).join("") + guess).size >= 24;
 }
 
 function outOfLetters(rows, guess) {
