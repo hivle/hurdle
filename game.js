@@ -268,7 +268,22 @@ function inventWord(guess, rows, prevFake) {
   let options = everythingThatFits(rows, 150000);
   if (options) {
     options = options.filter(allowed);
-    if (options.length === 0) options = null; // nothing fits: fall back to the closest non-word, even if it breaks a clue
+    if (options.length === 0) {
+      // No made-up word fits. Never contradict the board: fall back on a real word that
+      // still fits, and if the guess itself is the only thing left, the player has won.
+      const fits = (word) => rows.every((r) => clue(r.guess, word) === r.pattern);
+      const real = WORDS.filter((e) => !used.has(e.w) && fits(e.w));
+      if (real.length > 0) {
+        const answer = pickOne(real).w;
+        const pattern = clue(guess, answer);
+        const left = real.filter((e) => clue(guess, e.w) === pattern);
+        return { pattern, pool: left, fake: null, exhausted: false, rows: [...rows, { guess, pattern }] };
+      }
+      if (fits(guess)) {
+        return { pattern: "ggggg", pool: [], fake: guess, won: true, exhausted: false, rows: [...rows, { guess, pattern: "ggggg" }] };
+      }
+      options = null;
+    }
   }
   if (!options) {
     // Too early to list everything (or nothing fits): look near the guess instead.
