@@ -1,6 +1,6 @@
 # Hurdle
 
-A five-letter word-guessing game for the browser. Guess the word in seven tries.
+A five-letter word-guessing game for the browser. Guess the word in six tries.
 
 After each guess, every letter is marked:
 
@@ -44,7 +44,7 @@ The game keeps every word that still fits the clues it has given. For each guess
 
 The word revealed at the end fits every clue on the board (a made-up one fits as many as it can). If you manage to corner it down to a single word, it makes up an answer that isn't in the dictionary, one letter away from your guess. On every guess after that it makes up a new one, so each guess is again nearly right. Once that happens, or once you have all but run out of ordinary words, it also accepts made-up guesses that fit the clues, so you are never stuck. A smug grinning face appears when this starts and offers you the solver.
 
-There are two ways to win, both rare. **Corner it:** guess the last real word that still fits before your final guess and the game may give up. The earlier you do it the better the odds: always by guess four, half the time on guess five, rarely on guess six, never on guess seven. Otherwise it slips away with a made-up word. **Run it out of letters:** once all 26 letters have been typed somewhere on the board and at least four positions are locked in green, a guess that fits every clue wins if no other real word fits, even if the guess is not a real word. The game fights this one: guesses that finish the alphabet get the stingiest clue available, and made-up guesses are dodged so they cannot be relied on to light up four spots. In simulation, casual play wins about 3 games in 100, careful narrowing about 7, and the letter-dump line at most 13.
+Winning is very hard but not impossible. **Corner it:** guess the last real word that still fits before your final guess and the game may give up: always by guess four (which almost never happens), about one time in six on guess five, never on guess six. Otherwise it slips away with a made-up word. **Run it out of letters:** once all 26 letters have been typed somewhere on the board and at least four positions are locked in green, a guess that fits every clue wins if no other real word fits. With six guesses this is close to impossible, since five words cover at most 25 letters, and the game answers alphabet-finishing guesses with the stingiest clue it can. In simulation, careful narrowing wins about 2 games in 100, casual play about 1, and the fixed letter-dump openers none.
 
 </details>
 
