@@ -20,7 +20,7 @@ const TRIES = 6;
 // How often a made-up answer is drawn from everything that fits instead of hugging the guess.
 const DODGE = 1;
 // Chance the game gives up when cornered, by guesses still to spare (0, 1, 2, 3 or more).
-const MERCY = [0, 0.32, 1, 1];
+const MERCY = [0, 0.35, 1, 1];
 // How often a dodge goes further and picks the answer that gives away the least.
 const HIDE = 0.75;
 const REVEAL_MS = 220;
