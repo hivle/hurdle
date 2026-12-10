@@ -20,7 +20,7 @@ const TRIES = 6;
 // How often a made-up answer is drawn from everything that fits instead of hugging the guess.
 const DODGE = 1;
 // Chance the game gives up when cornered, by guesses still to spare (0, 1, 2, 3 or more).
-const MERCY = [0, 0.28, 1, 1];
+const MERCY = [0, 0.32, 1, 1];
 // How often a dodge goes further and picks the answer that gives away the least.
 const HIDE = 0.75;
 const REVEAL_MS = 220;
@@ -96,7 +96,7 @@ function respond(guess, pool, rows, fake) {
     options = all.filter((b) => b.weight === max);
   }
 
-  // Hope grows over the game: two "right spot" letters on the first guess, three on the third, four from the fifth.
+  // Hope grows over the game: at most two "right spot" letters on the first two guesses, three on the next two, then four.
   const cap = Math.min(4, 1 + Math.ceil(turn / 2));
   const score = (b) => {
     const g = count(b.pattern, "g");
@@ -116,7 +116,16 @@ function respond(guess, pool, rows, fake) {
     quiet.sort((x, y) => y.weight - x.weight);
     return { pattern: quiet[0].pattern, pool: quiet[0].words, fake: null, exhausted: false, rows: [...rows, { guess, pattern: quiet[0].pattern }] };
   }
-  if (left > 0) {
+  if (turn <= 2) {
+    // The opening looks like an honest game: each clue comes up about as often as it would
+    // against a real hidden word, leaning a little kind, and a little kinder on the second guess.
+    const chance = (b) => b.weight * (score(b) < 0 ? 1 : 1 + score(b) / (turn === 1 ? 1.5 : 1));
+    let roll = Math.random() * options.reduce((sum, b) => sum + chance(b), 0);
+    for (const b of options) {
+      roll -= chance(b);
+      if (roll < 0) { pick = b; break; }
+    }
+  } else if (left > 0) {
     // An all-grey clue (score 0) stays possible, just unlikely.
     const top = options.filter((b) => score(b) > 0).slice(0, 7);
     const grey = options.find((b) => score(b) === 0);
