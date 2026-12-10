@@ -79,9 +79,8 @@ function respond(guess, pool, rows, fake) {
   }
 
   if (buckets.size === 0) {
-    // Cornered: this guess is the last real word that fits. With two guesses to spare the game
-    // gives up; with one to spare it gives up half the time.
-    if (pool.length > 0 && (left >= 2 || (left === 1 && Math.random() < 0.5))) {
+    // Cornered: this guess is the last real word that fits. With a guess to spare, give up.
+    if (pool.length > 0 && left >= 1) {
       return { pattern: "ggggg", pool: [], fake: guess, won: true, exhausted: false, rows: [...rows, { guess, pattern: "ggggg" }] };
     }
     return inventWord(guess, rows, null);
@@ -106,6 +105,14 @@ function respond(guess, pool, rows, fake) {
   // from the best few, favouring the more colourful, so the same guess doesn't always
   // get the same answer.
   let pick = options[0];
+  // A guess that finishes the alphabet is fishing for green spots: give away as few as possible.
+  if (left > 0 && alphabetDone(rows, guess)) {
+    const locksAfter = (b) => lockedSpots([...rows, { guess, pattern: b.pattern }]);
+    const fewest = Math.min(...options.map(locksAfter));
+    const quiet = options.filter((b) => locksAfter(b) === fewest);
+    quiet.sort((x, y) => y.weight - x.weight);
+    return { pattern: quiet[0].pattern, pool: quiet[0].words, fake: null, exhausted: false, rows: [...rows, { guess, pattern: quiet[0].pattern }] };
+  }
   if (left > 0) {
     // An all-grey clue (score 0) stays possible, just unlikely.
     const top = options.filter((b) => score(b) > 0).slice(0, 7);
@@ -193,6 +200,16 @@ function everythingThatFits(rows, limit) {
  * board and has at least four positions locked in green, so the last open spot has no
  * letter left to hide behind.
  */
+function lockedSpots(rows) {
+  const locked = new Set();
+  for (const r of rows) for (let i = 0; i < LEN; i++) if (r.pattern[i] === "g") locked.add(i);
+  return locked.size;
+}
+
+function alphabetDone(rows, guess) {
+  return new Set(rows.map((r) => r.guess).join("") + guess).size === 26;
+}
+
 function outOfLetters(rows, guess) {
   const typed = new Set(guess);
   const locked = new Set();
@@ -266,7 +283,7 @@ function inventWord(guess, rows, prevFake) {
   let from = best;
   if (dodge) {
     from = options;
-    if (Math.random() < HIDE) {
+    if (alphabetDone(rows, guess) || Math.random() < HIDE) {
       // Hide: of everything that fits, the answers that light up the fewest spots.
       const fewest = Math.min(...options.map((w) => count(clue(guess, w), "g")));
       from = options.filter((w) => count(clue(guess, w), "g") === fewest);
