@@ -55,11 +55,57 @@ function candidates(rows) {
   return out;
 }
 
-/** Rank next guesses. Returns [{ word, bits, left, fits }] best first. */
-function rank(cands, limit) {
-  if (cands.length <= 2) {
-    return cands.map((i) => ({ word: WORDS[i], bits: cands.length === 2 ? 1 : 0, left: 1, fits: true }));
+/**
+ * Aggressive ranking: only words that could be the answer, ordered by the chance of
+ * finishing within two guesses (this one is right, or it leaves a group whose likeliest
+ * word is right). Faster finishes on a good day, more long games on a bad one.
+ * Returns [{ word, bits, left, fits, quick }] best first.
+ */
+function rankAggressive(cands, limit) {
+  let sample = cands;
+  if (cands.length * cands.length > BUDGET) {
+    const keep = Math.floor(BUDGET / cands.length);
+    const step = cands.length / keep;
+    sample = Array.from({ length: keep }, (_, j) => cands[Math.floor(j * step)]);
   }
+  const total = sample.reduce((sum, i) => sum + WEIGHT(i), 0);
+  const scale = cands.length / sample.length;
+  const weights = new Float64Array(243);
+  const heaviest = new Float64Array(243);
+  const counts = new Uint32Array(243);
+  const out = [];
+  for (const g of cands) {
+    weights.fill(0);
+    heaviest.fill(0);
+    counts.fill(0);
+    for (const a of sample) {
+      const p = pattern(g, a);
+      const w = WEIGHT(a);
+      weights[p] += w;
+      counts[p]++;
+      if (w > heaviest[p]) heaviest[p] = w;
+    }
+    let bits = 0, left = 0, quick = WEIGHT(g);
+    for (let p = 0; p < 243; p++) {
+      if (!counts[p]) continue;
+      const share = weights[p] / total;
+      bits -= share * Math.log2(share);
+      if (p !== 242) { left += share * counts[p] * scale; quick += heaviest[p]; }
+    }
+    quick = Math.min(1, quick / total / scale);
+    out.push({ word: WORDS[g], bits, left, fits: true, quick, score: quick + bits / 1000 });
+  }
+  out.sort((a, b) => b.score - a.score);
+  return out.slice(0, limit);
+}
+
+/** Rank next guesses. Returns [{ word, bits, left, fits }] best first. */
+function rank(cands, limit, aggressive) {
+  if (cands.length <= 2) {
+    const likeliest = cands.slice().sort((a, b) => WEIGHT(b) - WEIGHT(a));
+    return likeliest.map((i) => ({ word: WORDS[i], bits: cands.length === 2 ? 1 : 0, left: 1, fits: true }));
+  }
+  if (aggressive) return rankAggressive(cands, limit);
   // Keep the work bounded: with many words left, only try common words as guesses and
   // judge them against an evenly spaced sample of the remaining words.
   let guessCount = N;
@@ -127,6 +173,17 @@ if (typeof document !== "undefined") {
   const form = document.getElementById("entry");
   const input = document.getElementById("word");
   let rows = [];
+  let aggressive = false;
+  try { aggressive = localStorage.getItem("hurdle-solver-mode") === "aggressive"; } catch (e) { /* no storage */ }
+  const safeBtn = document.getElementById("mode-safe");
+  const boldBtn = document.getElementById("mode-bold");
+  const noteEl = document.getElementById("mode-note");
+
+  function setMode(on) {
+    aggressive = on;
+    try { localStorage.setItem("hurdle-solver-mode", on ? "aggressive" : "safe"); } catch (e) { /* no storage */ }
+    update();
+  }
 
   function addGuess(word) {
     word = word.trim().toLowerCase();
@@ -187,8 +244,13 @@ if (typeof document !== "undefined") {
 
   function update(note) {
     render();
+    safeBtn.setAttribute("aria-pressed", String(!aggressive));
+    boldBtn.setAttribute("aria-pressed", String(aggressive));
+    noteEl.textContent = aggressive
+      ? "Only guesses that could be the answer, picked for the best shot at a quick finish. More risk of a long game."
+      : "Guesses that narrow the list fastest, even if they can't be the answer. Steadier.";
     const cands = candidates(rows);
-    const top = rows.length === 0 ? OPENERS : rank(cands, 10);
+    const top = rows.length === 0 ? OPENERS : rank(cands, 10, aggressive);
 
     if (note) statusEl.textContent = note;
     else if (cands.length === 0) statusEl.textContent = "No words fit these clues. Check the colours on each row.";
@@ -208,6 +270,8 @@ if (typeof document !== "undefined") {
       info.className = "info";
       info.textContent = cands.length <= 2
         ? "could be the answer"
+        : s.quick !== undefined
+        ? Math.round(s.quick * 100) + "% to finish in two"
         : "leaves about " + (s.left < 10 ? s.left.toFixed(1) : Math.round(s.left)) + (s.fits ? " · could be the answer" : "");
       li.append(b, info);
       suggestEl.appendChild(li);
@@ -225,6 +289,8 @@ if (typeof document !== "undefined") {
     input.focus();
   });
 
+  safeBtn.addEventListener("click", () => setMode(false));
+  boldBtn.addEventListener("click", () => setMode(true));
   document.getElementById("load").addEventListener("click", () => {
     const err = loadGame();
     update(err || "Loaded " + rows.length + (rows.length === 1 ? " guess" : " guesses") + " from your game.");

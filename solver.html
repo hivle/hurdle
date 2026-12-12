@@ -44,6 +44,11 @@
   <div class="results">
   <section class="panel" aria-labelledby="best-h">
     <h2 id="best-h">Best next guesses</h2>
+    <div class="modes" role="group" aria-label="Solver style">
+      <button type="button" class="mode" id="mode-safe" aria-pressed="true">Safe</button>
+      <button type="button" class="mode" id="mode-bold" aria-pressed="false">Aggressive</button>
+    </div>
+    <p class="mode-note" id="mode-note"></p>
     <ol class="suggest" id="suggest"></ol>
   </section>
 
