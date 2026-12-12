@@ -181,7 +181,7 @@ h1 .dot { color: var(--accent); }
 
 .troll { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: -8px; }
 .troll[hidden], .troll [hidden] { display: none; }
-.face { width: 66px; aspect-ratio: 1; flex: none; display: block; }
+.face { width: 66px; aspect-ratio: 1; object-fit: contain; flex: none; display: block; }
 .bubble {
   position: relative;
   background: var(--ink);
