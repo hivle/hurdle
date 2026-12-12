@@ -345,13 +345,11 @@ const againEl = document.getElementById("again");
 
 const faceEl = document.getElementById("face");
 
-/** Show the face grinning ("smug"), beaten ("sad"), or not at all (null). */
+/** Only the grinning troll offers the solver. */
 function setFace(mood) {
-  faceEl.toggleAttribute("hidden", !mood);
-  faceEl.classList.toggle("sad", mood === "sad");
-  document.getElementById("face-label").textContent = mood === "sad"
-    ? "The same face, now glum, with a tear rolling down"
-    : "A smug face giving a sideways look and a crooked grin";
+  faceEl.hidden = !mood;
+  faceEl.dataset.mood = mood || "";
+  for (const child of faceEl.children) child.hidden = child.dataset.mood !== mood;
 }
 
 let pool, rows, fake, current, busy, over;
@@ -359,7 +357,8 @@ let pool, rows, fake, current, busy, over;
 const say = (html) => { msgEl.innerHTML = html; };
 
 function loadStat(name) {
-  let n = 0;
+  // Keep counting in this tab when the browser blocks storage.
+  let n = Number(document.getElementById("stat-" + name).textContent) || 0;
   try { n = parseInt(localStorage.getItem("hurdle-" + name), 10) || 0; } catch (e) { /* storage unavailable */ }
   document.getElementById("stat-" + name).textContent = n;
   return n;
@@ -368,6 +367,7 @@ function bumpStat(name) {
   const n = loadStat(name) + 1;
   try { localStorage.setItem("hurdle-" + name, n); } catch (e) { /* storage unavailable */ }
   document.getElementById("stat-" + name).textContent = n;
+  return n;
 }
 
 function buildBoard() {
@@ -517,10 +517,10 @@ function finish() {
 /** The game ran out of made-up answers that fit the board. */
 function finishWon(word) {
   over = true;
-  setFace("sad");
   say("Fine. <strong>" + word + "</strong>. You win. I'm out of excuses.");
   bumpStat("played");
-  bumpStat("won");
+  const wins = bumpStat("won");
+  setFace(wins % 2 ? "deadpan" : "frown");
   againEl.textContent = "Play again";
   save();
 }
@@ -578,8 +578,7 @@ function save() {
       pool: pool === WORDS ? null : pool.map((e) => e.w),
       rows, fake, current, over,
       message: msgEl.innerHTML,
-      face: !faceEl.hasAttribute("hidden"),
-      sad: faceEl.classList.contains("sad"),
+      mood: faceEl.dataset.mood,
     }));
   } catch (e) { /* storage unavailable */ }
 }
@@ -611,7 +610,9 @@ function resume() {
   });
   paintKeys();
   if (!over) { current = kept.current || ""; drawCurrent(); }
-  if (kept.face) setFace(kept.sad ? "sad" : "smug");
+  if (kept.mood) setFace(kept.mood);
+  // Older saves used two flags for the grinning and tearful faces.
+  else if (kept.face) setFace(kept.sad ? "deadpan" : "smug");
   if (over) againEl.textContent = "Play again";
   say(kept.message);
 }
