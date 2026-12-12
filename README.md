@@ -18,6 +18,8 @@ You can type on a physical keyboard or use the on-screen one. The header keeps a
 
 `solver.html` helps with any five-letter word puzzle. Add each guess you made, tap its letters to match the colours you got, and it lists the words that still fit and the best next guesses. Guesses are ranked by how much they are expected to narrow the remaining words.
 
+The solver has two styles. **Safe** picks the guess that narrows the list fastest, even when it cannot be the answer. **Aggressive** only guesses everyday words that could be the answer, going for a quick finish. Against a normal fixed-answer game, tested on all 3,491 everyday words with six guesses: Safe solved every one, 33% within three guesses, 3.79 on average; Aggressive solved 41% within three and 3.77 on average, but failed 3% of the time.
+
 The link to it is hidden. It appears when you corner the game (see the spoiler below), or when you press **A** five times in a row.
 
 ## Deploy

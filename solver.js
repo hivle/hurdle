@@ -74,7 +74,9 @@ function rankAggressive(cands, limit) {
   const heaviest = new Float64Array(243);
   const counts = new Uint32Array(243);
   const out = [];
-  for (const g of cands) {
+  // Everyday words are far likelier answers, so guess only those while any remain.
+  const everyday = cands.filter((i) => i < N_COMMON);
+  for (const g of everyday.length ? everyday : cands) {
     weights.fill(0);
     heaviest.fill(0);
     counts.fill(0);
