@@ -1,18 +1,20 @@
 "use strict";
 
 /*
- * Hurdle — a word game that cannot be won.
+ * Hurdle — a word game that is very hard, but not impossible, to win.
  *
  * There is no secret word. The game keeps every word that still fits the
  * clues it has given so far. For each guess it groups those words by the clue
- * they would produce, throws away the "all correct" group, and picks the most
- * encouraging-looking group that still leaves enough words to dodge the
- * remaining guesses. The word shown at the end fits every clue on the board.
+ * they would produce, throws away the "all correct" group, and picks a group
+ * that still leaves enough words to dodge the remaining guesses. The first two
+ * clues look like an honest game; later ones lean encouraging. The word shown
+ * at the end always fits every clue on the board.
  *
- * If the player corners it down to a single word anyway, it invents an answer that is not
- * in the dictionary, close to their guess, and re-invents it on every guess after. It only
- * gives in when no made-up answer fits the board, all 26 letters have been typed and four
- * positions are locked in green.
+ * If the player corners it down to a single word, it sometimes gives up (see MERCY).
+ * Otherwise it invents an answer that is not in the dictionary and re-invents it on every
+ * guess after. It also gives in when the guess is the only thing left that fits the board,
+ * or when all 26 letters have been typed, four positions are locked in green and no other
+ * real word fits.
  */
 
 const LEN = 5;
@@ -207,11 +209,7 @@ function everythingThatFits(rows, limit) {
   return out;
 }
 
-/**
- * The only way the game admits defeat: the player has typed all 26 letters somewhere on the
- * board and has at least four positions locked in green, so the last open spot has no
- * letter left to hide behind.
- */
+/** How many positions have shown green in some row. */
 function lockedSpots(rows) {
   const locked = new Set();
   for (const r of rows) for (let i = 0; i < LEN; i++) if (r.pattern[i] === "g") locked.add(i);
@@ -223,6 +221,10 @@ function alphabetDone(rows, guess) {
   return new Set(rows.map((r) => r.guess).join("") + guess).size >= 24;
 }
 
+/**
+ * The player has typed all 26 letters somewhere on the board and has at least four positions
+ * locked in green, so the last open spot has no letter left to hide behind.
+ */
 function outOfLetters(rows, guess) {
   const typed = new Set(guess);
   const locked = new Set();
@@ -248,14 +250,13 @@ function beaten(guess, rows) {
 }
 
 /**
- * The player has run the dictionary dry. Make up an answer that isn't a word, as close to
- * their guess as possible, and keep doing so on every later guess: the made-up answer
- * moves again so the newest guess is also nearly right.
+ * The player has run the dictionary dry. Make up an answer that isn't a word, and make up
+ * a new one on every later guess. On the last guess it hugs the guess, so the loss lands one
+ * letter short; before that it dodges (see DODGE and HIDE).
  *
- * The made-up answer must not be anything the player has typed, and fits every clue on the
- * board for as long as that is possible. When nothing fits any more, the game concedes only
- * if the player is also out of letters (see outOfLetters); otherwise it bluffs on with the
- * closest non-word, even though that breaks a clue.
+ * The made-up answer is never something the player has typed and fits every clue on the
+ * board. When no made-up word fits, the game falls back on a real word that does, and if
+ * the guess is the only thing left that fits, the player wins.
  */
 function inventWord(guess, rows, prevFake) {
   const used = new Set(rows.map((r) => r.guess).concat(guess));
@@ -609,19 +610,32 @@ function resume() {
     }
   });
   paintKeys();
-  if (!over) { current = kept.current || ""; drawCurrent(); }
+  if (!over && rows.length < TRIES) { current = kept.current || ""; drawCurrent(); }
   if (kept.mood) setFace(kept.mood);
   // Older saves used two flags for the grinning and tearful faces.
   else if (kept.face) setFace(kept.sad ? "deadpan" : "smug");
   if (over) againEl.textContent = "Play again";
   say(kept.message);
+  // The page was closed while the deciding guess was still being revealed: finish it now.
+  const last = rows[rows.length - 1];
+  if (!over && last && last.pattern === "ggggg") finishWon(last.guess);
+  else if (!over && rows.length >= TRIES) finish();
+}
+
+/** A game with guesses on the board that has not ended, e.g. after a visit to the solver. */
+function unfinishedGame() {
+  try {
+    const kept = JSON.parse(localStorage.getItem(LIVE));
+    return !!kept && !kept.over && Array.isArray(kept.rows) && kept.rows.length > 0;
+  } catch (e) { return false; }
 }
 
 buildKeys();
 loadStat("played");
 loadStat("won");
 start();
-if (wantsResume()) {
+// wantsResume() must run either way: it clears the time stamp.
+if (wantsResume() || unfinishedGame()) {
   try { resume(); } catch (e) { start(); }
 }
 save();
