@@ -1,4 +1,4 @@
-name: Deploy to GitHub Pages
+name: Build for Cloudflare
 
 on:
   push:
@@ -7,22 +7,16 @@ on:
 
 permissions:
   contents: write    # (to publish the built game to the cloudflare branch, below)
-  pages: write
-  id-token: write
 
 concurrency:
-  group: pages
+  group: build
   cancel-in-progress: true
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/configure-pages@v5
       - name: Collect site files
         run: |
           mkdir _site
@@ -53,9 +47,3 @@ jobs:
           git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" commit -q -m "Built from ${GITHUB_SHA::7}"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" cloudflare
           rm -rf .git wrangler.jsonc .assetsignore
-
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: _site
-      - id: deployment
-        uses: actions/deploy-pages@v4
