@@ -355,6 +355,25 @@ function setFace(mood) {
 
 let pool, rows, fake, current, busy, over;
 
+/* ---------- telling the site ---------- */
+
+const GAME_ID = "hurdle";
+
+// Tells the page around the game (the site's game player), if any, what happens: for its commentary.
+function tellSite(event, detail) {
+  if (window.parent === window) return; // (played in a tab of its own: no one to tell)
+  try { window.parent.postMessage({ type: "game-event", game: GAME_ID, event: event, detail: detail || {} }, location.origin); } catch (e) { /* nothing to tell */ }
+}
+
+const COLOURS = { g: "green", y: "yellow", x: "grey" };
+const shown = ({ guess, pattern }) => guess.toUpperCase() + ": " + [...pattern].map((p) => COLOURS[p]).join(" ");
+
+/** The board in words: every guess so far with its colours. Never more than the player can see. */
+function boardState() {
+  if (rows.length === 0) return "No guesses yet. " + TRIES + " tries to go.";
+  return "Guesses so far (" + rows.length + " of " + TRIES + "): " + rows.map(shown).join("; ") + ".";
+}
+
 const say = (html) => { msgEl.innerHTML = html; };
 
 function loadStat(name) {
@@ -478,6 +497,7 @@ function submit() {
     if (res.won) return finishWon(guess);
     if (res.exhausted) setFace("smug");
     if (rows.length === TRIES) return finish();
+    tellSite("progress", { guess: rows.length, text: "Guess " + rows.length + " of " + TRIES + ": " + shown(rows[r]), state: boardState() });
     if (res.exhausted) {
       say(count(res.pattern, "g") === 4 ? "Ooh. One letter off. Problem?" : "Ooh. Not quite. Problem?");
       return save();
@@ -503,14 +523,16 @@ function canBluff(guess) {
 
 function finish() {
   over = true;
+  let answer = fake;
   if (fake) {
     say("The word was <strong>" + fake + "</strong>. It's a real word. Look it up.");
   } else {
     const commons = pool.filter((e) => e.common);
-    const answer = pickOne(commons.length ? commons : pool).w;
+    answer = pickOne(commons.length ? commons : pool).w;
     say(pickOne(LOSSES).replace("%", answer));
   }
-  bumpStat("played");
+  const played = bumpStat("played");
+  tellSite("over", { result: "lose", answer: answer, played: played, won: loadStat("won"), text: "Out of guesses after " + TRIES + " tries. The word was " + answer.toUpperCase() + ".", state: boardState() });
   againEl.textContent = "Play again";
   save();
 }
@@ -519,9 +541,10 @@ function finish() {
 function finishWon(word) {
   over = true;
   say("Fine. <strong>" + word + "</strong>. You win. I'm out of excuses.");
-  bumpStat("played");
+  const played = bumpStat("played");
   const wins = bumpStat("won");
   setFace(wins % 2 ? "deadpan" : "frown");
+  tellSite("over", { result: "win", score: rows.length, played: played, won: wins, text: "Won with " + word.toUpperCase() + " in " + rows.length + (rows.length === 1 ? " guess" : " guesses") + ".", state: boardState() });
   againEl.textContent = "Play again";
   save();
 }
@@ -564,7 +587,13 @@ keysEl.addEventListener("click", (e) => {
   const b = e.target.closest(".key");
   if (b) { press(b.dataset.key); b.blur(); }
 });
-againEl.addEventListener("click", () => { start(); save(); againEl.blur(); });
+againEl.addEventListener("click", () => { start(); save(); againEl.blur(); tellStart(); });
+
+function tellStart() {
+  tellSite("start", { tries: TRIES, letters: LEN, text: !rows.length ? "New game: guess the five-letter word in " + TRIES + " tries."
+    : over ? "Back on a finished game, " + rows.length + " of " + TRIES + " guesses used."
+    : "Picked up a game already under way, " + rows.length + " of " + TRIES + " guesses used.", state: boardState() });
+}
 
 /* ---------- carrying a game over to another tab ---------- */
 
@@ -639,3 +668,4 @@ if (wantsResume() || unfinishedGame()) {
   try { resume(); } catch (e) { start(); }
 }
 save();
+tellStart();
