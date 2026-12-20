@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hurdle Solver</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=cd8e253">
+</head>
+<body>
+<main class="app solver">
+  <div class="inputs">
+  <header class="top">
+    <div>
+      <h1>Solver<span class="dot">.</span></h1>
+      <p class="tag">Your current game loads automatically. For other guesses, add them and tap any letter to fix its colour.</p>
+    </div>
+    <a class="nav" href="index.html">Play the game</a>
+  </header>
+
+  <form class="entry" id="entry" autocomplete="off">
+    <label for="word">Your guess</label>
+    <div class="entry-row">
+      <input id="word" name="word" type="text" maxlength="5" inputmode="text" autocapitalize="none" spellcheck="false" placeholder="5 letters">
+      <button type="submit" class="btn">Add guess</button>
+    </div>
+    <button type="button" class="link" id="load">Load my current game</button>
+  </form>
+
+  <section class="board" id="rows" aria-label="Your guesses"></section>
+
+  <ul class="legend" aria-label="What the colours mean">
+    <li><span class="chip hit"></span>right spot</li>
+    <li><span class="chip near"></span>wrong spot</li>
+    <li><span class="chip miss"></span>not in word</li>
+  </ul>
+
+  <p class="message" id="status" role="status" aria-live="polite"></p>
+
+  </div>
+
+  <div class="results">
+  <section class="panel" aria-labelledby="best-h">
+    <h2 id="best-h">Best next guesses</h2>
+    <div class="modes" role="group" aria-label="Solver style">
+      <button type="button" class="mode" id="mode-safe" aria-pressed="true">Safe</button>
+      <button type="button" class="mode" id="mode-bold" aria-pressed="false">Aggressive</button>
+    </div>
+    <p class="mode-note" id="mode-note"></p>
+    <ol class="suggest" id="suggest"></ol>
+  </section>
+
+  <section class="panel" aria-labelledby="left-h">
+    <h2 id="left-h">Words that still fit</h2>
+    <p class="fits" id="fits"></p>
+  </section>
+
+  </div>
+</main>
+
+<script src="words.js?v=cd8e253"></script>
+<script src="solver.js?v=cd8e253"></script>
+</body>
+</html>
